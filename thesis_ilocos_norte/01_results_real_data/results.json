@@ -1,0 +1,442 @@
+{
+ "n": 51,
+ "demo": {
+  "role": [
+   [
+    "Registered Real Estate Salesperson",
+    36,
+    70.58823529411765
+   ],
+   [
+    "Licensed Real Estate Broker",
+    15,
+    29.41176470588235
+   ]
+  ],
+  "age_group": [
+   [
+    "26-40",
+    17,
+    33.333333333333336
+   ],
+   [
+    "41-59",
+    22,
+    43.13725490196079
+   ],
+   [
+    "60+",
+    12,
+    23.529411764705884
+   ]
+  ],
+  "gender": [
+   [
+    "Female",
+    30,
+    58.8235294117647
+   ],
+   [
+    "Male",
+    21,
+    41.1764705882353
+   ]
+  ],
+  "credential": [
+   [
+    "Salesperson/Agent (PRC accredited)",
+    36,
+    70.58823529411765
+   ],
+   [
+    "Broker (BS REM)",
+    15,
+    29.41176470588235
+   ]
+  ]
+ },
+ "desc": [
+  {
+   "scale": "Marketing strategies",
+   "k": 10,
+   "mean": 4.035294117647059,
+   "sd": 1.0527722506623671,
+   "interp": "High",
+   "alpha": 0.983654765499195,
+   "shapiro_p": 5.738522690340912e-07,
+   "skew": -0.6288438251020423
+  },
+  {
+   "scale": "Trainings attended",
+   "k": 10,
+   "mean": 3.892156862745098,
+   "sd": 1.1625563448289125,
+   "interp": "High",
+   "alpha": 0.9988206763991491,
+   "shapiro_p": 1.272608828062162e-06,
+   "skew": -0.49015258213844604
+  },
+  {
+   "scale": "Professional experience",
+   "k": 8,
+   "mean": 3.718137254901961,
+   "sd": 1.129392297115716,
+   "interp": "High",
+   "alpha": 0.998818250819058,
+   "shapiro_p": 3.722227844194974e-06,
+   "skew": -0.111210116643255
+  },
+  {
+   "scale": "Communication skills",
+   "k": 7,
+   "mean": 3.719887955182073,
+   "sd": 1.1094991641989387,
+   "interp": "High",
+   "alpha": 0.9943047356513146,
+   "shapiro_p": 8.933695151809873e-06,
+   "skew": -0.124127823078296
+  },
+  {
+   "scale": "Level of performance",
+   "k": 10,
+   "mean": 3.215686274509804,
+   "sd": 1.1885070549255663,
+   "interp": "Moderate",
+   "alpha": 1.0,
+   "shapiro_p": 2.981254486859429e-06,
+   "skew": 0.4426218379844498
+  }
+ ],
+ "item_means": {
+  "M01": 4.117647058823529,
+  "M02": 4.117647058823529,
+  "M03": 3.9215686274509802,
+  "M04": 4.078431372549019,
+  "M05": 3.9607843137254903,
+  "M06": 3.9607843137254903,
+  "M07": 3.9607843137254903,
+  "M08": 4.117647058823529,
+  "M09": 3.9607843137254903,
+  "M10": 4.1568627450980395,
+  "T01": 3.8627450980392157,
+  "T02": 3.8823529411764706,
+  "T03": 3.8627450980392157,
+  "T04": 3.9019607843137254,
+  "T05": 3.9019607843137254,
+  "T06": 3.9019607843137254,
+  "T07": 3.9019607843137254,
+  "T08": 3.9019607843137254,
+  "T09": 3.9019607843137254,
+  "T10": 3.9019607843137254,
+  "E01": 3.6666666666666665,
+  "E02": 3.7254901960784315,
+  "E03": 3.7254901960784315,
+  "E04": 3.7254901960784315,
+  "E05": 3.7254901960784315,
+  "E06": 3.7254901960784315,
+  "E07": 3.7254901960784315,
+  "E08": 3.7254901960784315,
+  "C01": 3.6862745098039214,
+  "C02": 3.6862745098039214,
+  "C03": 3.7254901960784315,
+  "C04": 3.7254901960784315,
+  "C05": 3.6862745098039214,
+  "C06": 3.784313725490196,
+  "C07": 3.7450980392156863,
+  "P01": 3.215686274509804,
+  "P02": 3.215686274509804,
+  "P03": 3.215686274509804,
+  "P04": 3.215686274509804,
+  "P05": 3.215686274509804,
+  "P06": 3.215686274509804,
+  "P07": 3.215686274509804,
+  "P08": 3.215686274509804,
+  "P09": 3.215686274509804,
+  "P10": 3.215686274509804
+ },
+ "cor": [
+  {
+   "factor": "Marketing strategies",
+   "r": 0.5564419218874171,
+   "p": 2.2358021134365662e-05,
+   "lo": 0.33172280048220076,
+   "hi": 0.7214038514147519,
+   "rho": 0.5445431403168315,
+   "p_rho": 3.612631590746378e-05,
+   "p_holm": 3.612631590746378e-05
+  },
+  {
+   "factor": "Trainings attended",
+   "r": 0.711964189846285,
+   "p": 4.6912724139770425e-09,
+   "lo": 0.5428970753531855,
+   "hi": 0.8255685764245633,
+   "rho": 0.7674644321951908,
+   "p_rho": 5.045344263078468e-11,
+   "p_holm": 2.018137705231387e-10
+  },
+  {
+   "factor": "Professional experience",
+   "r": 0.7464923911723099,
+   "p": 3.205782898057765e-10,
+   "lo": 0.5928724161137373,
+   "hi": 0.8476900791024405,
+   "rho": 0.7332648357666214,
+   "p_rho": 9.40751737860681e-10,
+   "p_holm": 1.881503475721362e-09
+  },
+  {
+   "factor": "Communication skills",
+   "r": 0.7682516796114878,
+   "p": 4.689517040099212e-11,
+   "lo": 0.6249860744499542,
+   "hi": 0.8614523380230019,
+   "rho": 0.7515435226942572,
+   "p_rho": 2.08823172528628e-10,
+   "p_holm": 6.26469517585884e-10
+  }
+ ],
+ "spearman_matrix": {
+  "Marketing strategies": {
+   "Marketing strategies": 1.0,
+   "Trainings attended": 0.57,
+   "Professional experience": 0.302,
+   "Communication skills": 0.284,
+   "Level of performance": 0.545
+  },
+  "Trainings attended": {
+   "Marketing strategies": 0.57,
+   "Trainings attended": 1.0,
+   "Professional experience": 0.696,
+   "Communication skills": 0.734,
+   "Level of performance": 0.767
+  },
+  "Professional experience": {
+   "Marketing strategies": 0.302,
+   "Trainings attended": 0.696,
+   "Professional experience": 1.0,
+   "Communication skills": 0.98,
+   "Level of performance": 0.733
+  },
+  "Communication skills": {
+   "Marketing strategies": 0.284,
+   "Trainings attended": 0.734,
+   "Professional experience": 0.98,
+   "Communication skills": 1.0,
+   "Level of performance": 0.752
+  },
+  "Level of performance": {
+   "Marketing strategies": 0.545,
+   "Trainings attended": 0.767,
+   "Professional experience": 0.733,
+   "Communication skills": 0.752,
+   "Level of performance": 1.0
+  }
+ },
+ "reg": {
+  "r2": 0.7229331181031668,
+  "adj": 0.6988403457643118,
+  "F": 30.329424567562985,
+  "F_p": 2.2354658788974836e-12,
+  "df1": 4,
+  "df2": 46,
+  "rows": [
+   {
+    "factor": "Marketing strategies",
+    "key": "mkt",
+    "beta": 0.35366924672800315,
+    "se": 0.15346605819142028,
+    "lo": 0.05288129982349127,
+    "hi": 0.654457193632515,
+    "p": 0.021192138860558086,
+    "vif": 1.6578962554678147
+   },
+   {
+    "factor": "Trainings attended",
+    "key": "trn",
+    "beta": 0.050943569123388883,
+    "se": 0.23009990817941517,
+    "lo": -0.40004396375423823,
+    "hi": 0.501931102001016,
+    "p": 0.8247828552638006,
+    "vif": 3.0827413110485917
+   },
+   {
+    "factor": "Professional experience",
+    "key": "exp",
+    "beta": -0.07792071130715694,
+    "se": 1.2527820932177163,
+    "lo": -2.5333284944905814,
+    "hi": 2.3774870718762675,
+    "p": 0.9504050466869131,
+    "vif": 29.23433651081194
+   },
+   {
+    "factor": "Communication skills",
+    "key": "com",
+    "beta": 0.7133520934249347,
+    "se": 1.3340541693443828,
+    "lo": -1.9013460319155537,
+    "hi": 3.328050218765423,
+    "p": 0.5928400430911582,
+    "vif": 30.31260745669873
+   }
+  ]
+ },
+ "min_r_80": 0.3836871082689261,
+ "harman": 68.90653191735863,
+ "demo_tests": [
+  {
+   "var": "Gender",
+   "means": "Female 3.23 (n=30); Male 3.19 (n=21)",
+   "test": "Mann-Whitney U = 320",
+   "effect": "r_rb = .02",
+   "p": 0.9195619252558339,
+   "small": false,
+   "p_holm": 0.9195619252558339
+  },
+  {
+   "var": "Credential (broker vs. salesperson/agent)",
+   "means": "Broker (BS REM) 4.73 (n=15); Salesperson/Agent (PRC accredited) 2.58 (n=36)",
+   "test": "Mann-Whitney U = 518",
+   "effect": "r_rb = .92",
+   "p": 6.689956056228434e-08,
+   "small": false,
+   "p_holm": 2.00698681686853e-07
+  },
+  {
+   "var": "Age group",
+   "means": "26-40 3.76 (n=17); 41-59 3.05 (n=22); 60+ 2.75 (n=12)",
+   "test": "Kruskal-Wallis H = 6.11",
+   "effect": "\u03b5\u00b2 = .09",
+   "p": 0.04701381263369498,
+   "small": false,
+   "p_holm": 0.09402762526738996
+  }
+ ],
+ "sens": [
+  {
+   "var": "Age (ordinal trend)",
+   "test": "Spearman \u03c1 = -.34",
+   "p": 0.015510845552879376
+  },
+  {
+   "var": "Age \u2264 40 vs. \u2265 41",
+   "test": "Mann-Whitney U = 403; means 3.76 vs 2.94",
+   "p": 0.016699002154886015
+  }
+ ],
+ "age_trend": {
+  "var": "Age (ordinal trend)",
+  "test": "Spearman \u03c1 = -.34",
+  "p": 0.015510845552879376
+ },
+ "digital_mean": 4.065359477124183,
+ "trad_mean": 3.950980392156863,
+ "item_range": {
+  "Marketing strategies": [
+   3.9215686274509802,
+   4.1568627450980395
+  ],
+  "Trainings attended": [
+   3.8627450980392157,
+   3.9019607843137254
+  ],
+  "Professional experience": [
+   3.6666666666666665,
+   3.7254901960784315
+  ],
+  "Communication skills": [
+   3.6862745098039214,
+   3.784313725490196
+  ],
+  "Level of performance": [
+   3.215686274509804,
+   3.215686274509804
+  ]
+ },
+ "quality": {
+  "n_uniform": 17,
+  "all5": 13,
+  "block_uniform": {
+   "Marketing strategies": 0.9215686274509803,
+   "Trainings attended": 0.9607843137254902,
+   "Professional experience": 0.9607843137254902,
+   "Communication skills": 0.9411764705882353,
+   "Level of performance": 1.0
+  },
+  "mkt_uniform": true,
+  "perf_uniform": true,
+  "flagged": true,
+  "uniform_by_credential": {
+   "Broker (BS REM)": 13,
+   "Salesperson/Agent (PRC accredited)": 4
+  }
+ },
+ "perf_dist": {
+  "1": 1,
+  "2": 15,
+  "3": 20,
+  "4": 2,
+  "5": 13
+ },
+ "vif_max": 30.31260745669873,
+ "sens_excl": {
+  "n": 34,
+  "n_excluded": 17,
+  "cor": [
+   {
+    "factor": "Marketing strategies",
+    "rho": 0.20928970144377249,
+    "p": 0.23486380098030515,
+    "p_holm": 0.23486380098030515
+   },
+   {
+    "factor": "Trainings attended",
+    "rho": 0.6134649930196621,
+    "p": 0.00011433955058632855,
+    "p_holm": 0.0004573582023453142
+   },
+   {
+    "factor": "Professional experience",
+    "rho": 0.4412425238866081,
+    "p": 0.008995925065520986,
+    "p_holm": 0.017991850131041973
+   },
+   {
+    "factor": "Communication skills",
+    "rho": 0.4968209063363916,
+    "p": 0.0027996661030203025,
+    "p_holm": 0.008398998309060907
+   }
+  ],
+  "demo": [
+   {
+    "var": "Gender",
+    "test": "Mann-Whitney U = 146",
+    "p": 0.8302191913413298,
+    "desc": "Female 2.60 (n=20); Male 2.57 (n=14)",
+    "p_holm": 0.8302191913413298
+   },
+   {
+    "var": "Credential (broker vs. salesperson/agent)",
+    "test": "Not testable (a group has fewer than 5 respondents)",
+    "p": null,
+    "desc": "Broker (BS REM) n=2; Salesperson/Agent (PRC accredited) n=32",
+    "p_holm": null
+   },
+   {
+    "var": "Age group",
+    "test": "Kruskal-Wallis H = 3.42",
+    "p": 0.18057672483677437,
+    "desc": "26-40 2.90 (n=10); 41-59 2.43 (n=14); 60+ 2.50 (n=10)",
+    "p_holm": 0.36115344967354873
+   }
+  ]
+ },
+ "ages": [
+  "26-40",
+  "41-59",
+  "60+"
+ ]
+}
