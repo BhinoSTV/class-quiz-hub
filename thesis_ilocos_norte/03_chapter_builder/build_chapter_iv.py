@@ -20,6 +20,7 @@ Requires: pandas numpy scipy statsmodels matplotlib python-docx
 """
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -37,6 +38,7 @@ from docx import Document
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
+from docx.enum.text import WD_COLOR_INDEX
 from docx.shared import Inches, Pt, RGBColor
 
 ALPHA = 0.05
@@ -354,17 +356,24 @@ def shade(cell, hexcolor):
 
 
 class Chapter:
-    def __init__(self, prompts):
+    def __init__(self, prompts, spacing=1.15, fli=0.0, table_scale=1.0, table_pt=9.5):
         self.doc = Document()
         self.prompts = prompts
         self.tn = 0
         self.fn = 0
+        self.fli = fli
+        self.table_scale = table_scale
+        self.table_pt = table_pt
+        self.spacing = spacing
+        self.table_list = []
+        self.refs = {}
+        self.figure_list = []
         st = self.doc.styles["Normal"]
         st.font.name = "Times New Roman"
         st.font.size = Pt(12)
         st.element.rPr.rFonts.set(qn("w:eastAsia"), "Times New Roman")
         st.paragraph_format.space_after = Pt(6)
-        st.paragraph_format.line_spacing = 1.15
+        st.paragraph_format.line_spacing = spacing
         for s in self.doc.sections:
             s.left_margin = s.right_margin = Inches(1)
         for h, sz in (("Heading 1", 14), ("Heading 2", 12.5), ("Heading 3", 12)):
@@ -378,21 +387,45 @@ class Chapter:
     def h(self, text, lvl=2):
         self.doc.add_heading(text, level=lvl)
 
+    @staticmethod
+    def add_marked(para, text, italic=False, size=None):
+        """Inline markup: <i>..</i> italic, <b>..</b> bold, [[..]] yellow-highlighted placeholder."""
+        for seg in re.split(r"(\[\[.*?\]\]|<i>.*?</i>|<b>.*?</b>)", text):
+            if not seg:
+                continue
+            if seg.startswith("[["):
+                r = para.add_run("[" + seg[2:-2] + "]")
+                r.font.highlight_color = WD_COLOR_INDEX.YELLOW
+            elif seg.startswith("<i>"):
+                r = para.add_run(seg[3:-4])
+                r.italic = True
+            elif seg.startswith("<b>"):
+                r = para.add_run(seg[3:-4])
+                r.bold = True
+            else:
+                r = para.add_run(seg)
+            if italic:
+                r.italic = True
+            if size:
+                r.font.size = Pt(size)
+
     def p(self, text="", bold_lead=None, italic=False, align=None, size=None):
         para = self.doc.add_paragraph()
+        if self.fli and align != "center" and text:
+            para.paragraph_format.first_line_indent = Inches(self.fli)
         if bold_lead:
             r = para.add_run(bold_lead + " ")
             r.bold = True
-        r = para.add_run(text)
-        r.italic = italic
-        if size:
-            r.font.size = Pt(size)
+        self.add_marked(para, text, italic=italic, size=size)
         if align == "center":
             para.alignment = WD_ALIGN_PARAGRAPH.CENTER
         return para
 
     def bullet(self, text):
-        self.doc.add_paragraph(text, style="List Bullet")
+        para = self.doc.add_paragraph(style="List Bullet")
+        self.add_marked(para, text)
+        para.paragraph_format.line_spacing = 1.15
+        para.paragraph_format.space_after = Pt(3)
 
     def prompt(self, items):
         if not self.prompts:
@@ -404,11 +437,16 @@ class Chapter:
         r2 = para.add_run(" ".join(items))
         r2.font.color.rgb = RGBColor(0xB0, 0x30, 0x30)
 
-    def table(self, title, header, rows, note=None, widths=None):
-        self.tn += 1
+    def table(self, title, header, rows, note=None, widths=None, numbered=True):
         cap = self.doc.add_paragraph()
         cap.paragraph_format.keep_with_next = True
-        c = cap.add_run(f"Table {self.tn}. {title}")
+        cap.paragraph_format.line_spacing = 1.0
+        if numbered:
+            self.tn += 1
+            c = cap.add_run(f"Table {self.tn}. {title}")
+            self.table_list.append(f"Table {self.tn}. {title}")
+        else:
+            c = cap.add_run(title)
         c.bold = True
         t = self.doc.add_table(rows=1, cols=len(header))
         t.style = "Table Grid"
@@ -418,28 +456,32 @@ class Chapter:
             cell.text = ""
             run = cell.paragraphs[0].add_run(htxt)
             run.bold = True
-            run.font.size = Pt(9.5)
+            run.font.size = Pt(self.table_pt)
             shade(cell, "E8E8E8")
         for row in rows:
             cells = t.add_row().cells
             for i, v in enumerate(row):
                 cells[i].text = ""
                 run = cells[i].paragraphs[0].add_run(str(v))
-                run.font.size = Pt(9.5)
+                run.font.size = Pt(self.table_pt)
                 if isinstance(v, str) and v.startswith("**"):
                     run.text = v.strip("*")
                     run.bold = True
         if widths:
+            widths = [w * self.table_scale for w in widths]
             t.autofit = False
             for i, w in enumerate(widths):
                 t.columns[i].width = Inches(w)
         for row in t.rows:
             for i, cell in enumerate(row.cells):
                 cell.paragraphs[0].paragraph_format.space_after = Pt(1)
+                cell.paragraphs[0].paragraph_format.line_spacing = 1.0
+                cell.paragraphs[0].paragraph_format.first_line_indent = Inches(0)
                 if widths:
                     cell.width = Inches(widths[i])
         if note:
             para = self.doc.add_paragraph()
+            para.paragraph_format.line_spacing = 1.0
             r = para.add_run(note)
             r.italic = True
             r.font.size = Pt(9.5)
@@ -450,23 +492,34 @@ class Chapter:
         self.fn += 1
         self.doc.add_picture(str(path), width=Inches(width))
         self.doc.paragraphs[-1].alignment = WD_ALIGN_PARAGRAPH.CENTER
+        self.doc.paragraphs[-1].paragraph_format.line_spacing = 1.0
+        self.doc.paragraphs[-1].paragraph_format.keep_with_next = True
         para = self.doc.add_paragraph()
+        para.paragraph_format.line_spacing = 1.0
         r = para.add_run(f"Figure {self.fn}. ")
         r.bold = True
         para.add_run(caption)
+        self.figure_list.append(f"Figure {self.fn}. {caption}")
 
 
 # ----------------------------------------------------------------------------- write-up
-def write_chapter(R, df, notes, n0, outdir, prompts, disclosure):
-    ch = Chapter(prompts)
+def write_chapter(R, df, notes, n0, outdir, prompts, disclosure, ch=None, figs=None, manuscript=False):
+    standalone = ch is None
+    ch = ch or Chapter(prompts)
+    figs = figs or {}
+
+    def fig(key, caption, width=6.0):
+        if key in figs:
+            ch.figure(figs[key], caption, width)
     n = R["n"]
     d = ch.doc
     t = d.add_heading("CHAPTER IV: RESULTS AND DISCUSSION", level=1)
     t.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    ch.p("Factors Affecting the Performance of Licensed Real Estate Practitioners in Ilocos Norte",
-         align="center", italic=True)
-    if disclosure:
-        ch.p(disclosure, italic=True, align="center", size=10)
+    if not manuscript:
+        ch.p("Factors Affecting the Performance of Licensed Real Estate Practitioners in Ilocos Norte",
+             align="center", italic=True)
+        if disclosure:
+            ch.p(disclosure, italic=True, align="center", size=10)
 
     ch.p(f"This chapter presents and discusses the results of the survey of {n} licensed real estate "
          f"practitioners, organized according to the statement of the problem.")
@@ -489,11 +542,12 @@ def write_chapter(R, df, notes, n0, outdir, prompts, disclosure):
              + (f" A sensitivity analysis repeats the factor and demographic tests after excluding the "
                 f"{se_['n_excluded']} respondents who gave a single answer to all items (N = {se_['n']})." if se_ else ""),
              bold_lead="Screening result.")
+        fig("screening", f"Share of respondents who gave an identical answer to every item, by scale (N = {n}).")
     ch.h("Statistical procedures applied", 2)
     ch.p("Frequencies and percentages described the demographic profile. Weighted means with a five-point "
          "interpretation scale (4.21-5.00 very high; 3.41-4.20 high; 2.61-3.40 moderate; 1.81-2.60 low; "
          "1.00-1.80 very low) described each scale, and Cronbach's alpha (Cronbach, 1951) checked internal consistency, with .70 as the conventional minimum (Nunnally, 1978). "
-         "Chapter III specified Pearson's r for all relationships. Because scale scores are ordinal and "
+         + ("" if manuscript else "Chapter III specified Pearson's r for all relationships. ") + "Because scale scores are ordinal and "
          "bounded, Spearman's rank correlation (ρ) with Holm correction (Holm, 1979) across the four factors was used as the "
          "primary test, and Pearson's r with 95% confidence intervals is reported alongside it. "
          "Gender, credential and age group are categorical, so their relationship with performance was tested "
@@ -512,6 +566,7 @@ def write_chapter(R, df, notes, n0, outdir, prompts, disclosure):
             rows.append([labels[v] if i == 0 else "", k, c, f"{pc:.1f}"])
     ch.table(f"Demographic profile of the respondents (N = {n})", ["Variable", "Category", "f", "%"], rows,
              widths=[1.3, 3.2, 0.6, 0.7])
+    ch.refs["demo"] = ch.tn
     mode_age = max(R["demo"]["age_group"], key=lambda x: x[1])
     mode_g = max(R["demo"]["gender"], key=lambda x: x[1])
     mode_c = max(R["demo"]["credential"], key=lambda x: x[1])
@@ -537,6 +592,9 @@ def write_chapter(R, df, notes, n0, outdir, prompts, disclosure):
              note="Interpretation: 4.21-5.00 very high; 3.41-4.20 high; 2.61-3.40 moderate; 1.81-2.60 low; "
                   "1.00-1.80 very low." + (" Alpha values may be inflated by uniform answering." if q["flagged"] else ""),
              widths=[2.2, 0.6, 0.7, 0.6, 1.3, 1.0])
+    ch.refs["factors"] = ch.tn
+    fig("means", "Mean score of each factor and of performance with 95% confidence intervals; shaded bands show the "
+                 "interpretation categories.")
     items = {k: R["item_means"][k] for k in MKT_LABEL}
     if not q["mkt_uniform"]:
         top = sorted(items, key=items.get, reverse=True)[:2]
@@ -610,12 +668,14 @@ def write_chapter(R, df, notes, n0, outdir, prompts, disclosure):
         rows.append([f"**Overall: M = {dp['mean']:.2f}, SD = {dp['sd']:.2f}", f"**{n}", f"**{dp['interp']}"])
         ch.table("Self-rated level of performance (mean of Part III items, rounded to the nearest rating)",
                  ["Rating", "f", "%"], rows, widths=[3.6, 0.8, 1.2])
+        fig("perfdist", f"Distribution of self-rated performance (N = {n}).", 4.6)
         ch.p(f"Respondents rated their performance as {dp['interp'].lower()} (M = {dp['mean']:.2f}, "
              f"SD = {dp['sd']:.2f}). Nearly every respondent gave one rating to all ten Part III items, so the "
              f"section behaves as a single 1-5 self-rating and the individual indicators cannot be compared. The "
              f"overall mean is {cmp} the near-ceiling level reported by Bagares & Pilar (2024; ≈ 4.6). Part III is a "
              f"self-rating of target attainment, not a count of closed sales, and conclusions should be limited "
              f"accordingly.", bold_lead="Discussion.")
+    ch.refs["perf"] = ch.tn
     ch.prompt(["Relate the lowest-rated indicators to local market conditions (seasonality, financing, tourism "
                "and BPO-driven demand named in Chapter I)."])
 
@@ -628,7 +688,8 @@ def write_chapter(R, df, notes, n0, outdir, prompts, disclosure):
              ["Factor", "Pearson r [95% CI]", "p", "Spearman ρ", "p", "Holm-adjusted p"], rows,
              note="Spearman ρ with Holm correction is the primary test; Pearson r is shown as specified in Chapter III.",
              widths=[1.9, 1.5, 0.6, 0.9, 0.6, 1.0])
-    ch.figure(outdir / "fig1_scatter.png", f"Performance against each factor (N = {n}). Lines are least-squares fits.", 6.3)
+    ch.figure(outdir / "fig1_scatter.png", f"Performance against each factor (N = {n}). Lines are least-squares fits.", 6.0)
+    fig("heatmap", "Spearman correlations among the five scales.", 4.8)
     rg = R["reg"]
     rows = [[r["factor"], sg(r["beta"]), sg(r["se"]), f"[{sg(r['lo'])}, {sg(r['hi'])}]",
              fp(r["p"]).replace("= ", ""), f"{r['vif']:.2f}"] for r in rg["rows"]]
@@ -695,6 +756,8 @@ def write_chapter(R, df, notes, n0, outdir, prompts, disclosure):
                  f"respondents with one answer to all items (N = {se['n']})",
                  ["Factor", "ρ, all respondents", "Holm p", "ρ, excluding", "p", "Holm p"], rows,
                  widths=[2.0, 1.0, 0.8, 1.0, 0.7, 0.8])
+        fig("forest", "Spearman ρ with 95% confidence intervals for the full sample and after excluding respondents who "
+                      "gave one answer to all items.")
         kept = [x["factor"] for x in se["cor"] if x["p_holm"] < ALPHA]
         lost = [f_ for f_ in rej if f_ not in kept]
         ch.p((f"After exclusion, {join_and(f_.lower() for f_ in kept)} remained significantly associated with "
@@ -713,7 +776,7 @@ def write_chapter(R, df, notes, n0, outdir, prompts, disclosure):
              ["Variable", "Group means", "Test", "Effect size", "p", "Holm-adjusted p"], rows,
              note="Rank-biserial r_rb is positive when the first-listed group tends to score higher. "
                   "Holm correction is applied across the three comparisons above.",
-             widths=[1.1, 2.2, 1.2, 0.7, 0.5, 0.8])
+             widths=[1.0, 2.0, 1.2, 0.7, 0.6, 0.8])
     if R["sens"]:
         rows = [[s["var"], s["test"], fp(s["p"]).replace("= ", "")] for s in R["sens"]]
         ch.table("Sensitivity analyses for age (not part of the Holm family)", ["Analysis", "Result", "p"], rows,
@@ -734,8 +797,10 @@ def write_chapter(R, df, notes, n0, outdir, prompts, disclosure):
     if g["p"] >= ALPHA:
         gtxt = ("No significant gender difference was found (p " + fp(g["p"]) + "), which is consistent with "
                 "Bagares & Pilar (2024), who reported no significant gender effect on sales performance "
-                "(p = .633), and with Chapter II's position that demographic characteristics do not determine "
-                "professional effectiveness. Group differences in means that fall within chance should not be "
+                "(p = .633), " + ("and with the mixed evidence on demographic characteristics reviewed in Chapter II"
+                                  if manuscript else "and with Chapter II's position that demographic characteristics "
+                                  "do not determine professional effectiveness") +
+                ". Group differences in means that fall within chance should not be "
                 "reported as effects.")
     else:
         gtxt = ("A significant gender difference was found (p " + fp(g["p"]) + "), which contrasts with Bagares & "
@@ -780,6 +845,8 @@ def write_chapter(R, df, notes, n0, outdir, prompts, disclosure):
     # ---------------- Chapter V + references
     ctx = dict(rej=rej, border=border, sigd=sigd, dp=dp, mode_age=mode_age, mode_g=mode_g, mode_c=mode_c,
                thin=thin, low_a=low_a, smallg=smallg, cor=R["cor"], reg=R["reg"])
+    if not standalone:
+        return ctx
     write_chapter_v(ch, R, ctx, disclosure)
     write_references(ch)
     out = outdir / "Chapters_IV-V_and_References.docx"
@@ -803,16 +870,18 @@ def grade(c, r):
     return "Not supported"
 
 
-def write_chapter_v(ch, R, ctx, disclosure):
+def write_chapter_v(ch, R, ctx, disclosure, subtitle=True):
     n = R["n"]
     d = ch.doc
-    d.add_page_break()
+    if subtitle:
+        d.add_page_break()
     t = d.add_heading("CHAPTER V: SUMMARY, CONCLUSIONS, AND RECOMMENDATIONS", level=1)
     t.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    ch.p("Factors Affecting the Performance of Licensed Real Estate Practitioners in Ilocos Norte",
-         align="center", italic=True)
-    if disclosure:
-        ch.p(disclosure, italic=True, align="center", size=10)
+    if subtitle:
+        ch.p("Factors Affecting the Performance of Licensed Real Estate Practitioners in Ilocos Norte",
+             align="center", italic=True)
+        if disclosure:
+            ch.p(disclosure, italic=True, align="center", size=10)
     rej, sigd, dp = ctx["rej"], ctx["sigd"], ctx["dp"]
     cor = {c["factor"]: c for c in ctx["cor"]}
     reg = {r["factor"]: r for r in ctx["reg"]["rows"]}
@@ -871,11 +940,11 @@ def write_chapter_v(ch, R, ctx, disclosure):
          "corrected bivariate test but not in the joint model; \"Not robust\" means significance in one of the "
          "uncorrected tests only; \"Not supported\" means no significant result. Descriptive conclusions describe the "
          "sample and are not tests.")
-    rows = [["1. Profile", f"Table 1 (N = {n})", f"Sample is mostly {mode_age[0]} years, {mode_g[0].lower()}, "
+    rows = [["1. Profile", f"Table {ch.refs.get('demo', 1)} (N = {n})", f"Sample is mostly {mode_age[0]} years, {mode_g[0].lower()}, "
              f"{mode_c[0]}", "Descriptive"],
-            ["2. Factors", "Table 2", "; ".join(f"{k.lower()} {desc[k]['interp'].lower()}" for k in FACTORS),
+            ["2. Factors", f"Table {ch.refs.get('factors', 2)}", "; ".join(f"{k.lower()} {desc[k]['interp'].lower()}" for k in FACTORS),
              "Descriptive (self-reported)"],
-            ["3. Performance", "Table 3", f"Self-rated performance {dp['interp'].lower()} (M = {dp['mean']:.2f})",
+            ["3. Performance", f"Table {ch.refs.get('perf', 3)}", f"Self-rated performance {dp['interp'].lower()} (M = {dp['mean']:.2f})",
              "Descriptive (self-rated)"]]
     for f in FACTORS:
         c, r = cor[f], reg[f]

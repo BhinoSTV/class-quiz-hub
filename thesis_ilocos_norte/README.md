@@ -6,6 +6,7 @@
 | `02_data_entry/` | `Survey_Data_Entry.xlsx` (blank data-entry workbook: dropdowns, 1-5 validation, live scores) and the script that makes it |
 | `03_chapter_builder/` | `build_chapter_iv.py` turns a response CSV into Chapters IV-V + References; `responses_template.csv`; `requirements.txt` |
 | `04_exemplar_illustrative_NOT_REAL/` | Illustrative chapter and dataset generated from published effect sizes. **Not real data**; format demonstration only |
+| `06_manuscript_package/` | **Complete manuscript** (`output/Manuscript_Complete.docx` + PDF preview): front matter, Chapters I-V, references, appendices; figures; rebuild scripts; checklist of facts to confirm |
 | `05_teacher_only/` | Generator of the illustrative data and its built-in "true" effects |
 
 ## Rebuild the chapters from the data
