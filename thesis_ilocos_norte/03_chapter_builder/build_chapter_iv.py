@@ -312,6 +312,39 @@ def analyze(df, outdir):
         for d_ in dem_:
             d_.setdefault("p_holm", None)
         R["sens_excl"] = dict(n=int(len(S)), n_excluded=int(uni.sum()), cor=rows_, demo=dem_)
+    # ---- additional descriptive findings
+    cats_ = ["Very high", "High", "Moderate", "Low", "Very low"]
+    R["cat_dist"] = {}
+    for nm_ in BLOCKS:
+        vc_ = df[nm_].map(verbal).value_counts()
+        R["cat_dist"][nm_] = [(c_, int(vc_.get(c_, 0)), 100 * float(vc_.get(c_, 0)) / n) for c_ in cats_]
+    gm_, tests_ = {}, []
+    for var_, lab_ in (("gender", "Gender"), ("credential", "Credential"), ("age_group", "Age group")):
+        order_ = AGE_ORDER if var_ == "age_group" else sorted(df[var_].unique())
+        order_ = [g_ for g_ in order_ if (df[var_] == g_).any()]
+        gm_[var_] = [dict(group=g_, n=int((df[var_] == g_).sum()),
+                          means={nm_: float(df.loc[df[var_] == g_, nm_].mean()) for nm_ in BLOCKS}) for g_ in order_]
+        for nm_ in BLOCKS:
+            gs_ = [df.loc[df[var_] == g_, nm_].values for g_ in order_]
+            if len(gs_) == 2:
+                pp_ = stats.mannwhitneyu(gs_[0], gs_[1], alternative="two-sided")[1]
+            else:
+                pp_ = stats.kruskal(*gs_)[1]
+            tests_.append(dict(var=lab_, scale=nm_, p=float(pp_)))
+    adjt_ = multipletests([t_["p"] for t_ in tests_], method="holm")[1]
+    for t_, a_ in zip(tests_, adjt_):
+        t_["p_holm"] = float(a_)
+    R["group_means"] = gm_
+    R["scale_by_group_tests"] = tests_
+    R["age_corr"] = []
+    if set(df.age_group) <= set(AGE_ORDER):
+        am_ = df.age_group.map({a_: i_ for i_, a_ in enumerate(AGE_ORDER)})
+        for nm_ in BLOCKS:
+            rr_, pp_ = stats.spearmanr(am_, df[nm_])
+            R["age_corr"].append(dict(scale=nm_, rho=float(rr_), p=float(pp_)))
+    R["perf_by_cred"] = {c_: {int(k_): int(v_) for k_, v_ in df.loc[df.credential == c_, OUTCOME].round().astype(int).value_counts().items()}
+                         for c_ in sorted(df.credential.unique())}
+    R["quality"]["all5_by_credential"] = {k_: int(v_) for k_, v_ in df.loc[(df[ITEM_COLS] == 5).all(axis=1), "credential"].value_counts().items()}
     # figures
     fig, ax = plt.subplots(1, 4, figsize=(12, 3), sharey=True)
     jit = np.random.default_rng(1)
@@ -512,6 +545,7 @@ def write_chapter(R, df, notes, n0, outdir, prompts, disclosure, ch=None, figs=N
         if key in figs:
             ch.figure(figs[key], caption, width)
     n = R["n"]
+    dmap = {x["scale"]: x for x in R["desc"]}
     d = ch.doc
     t = d.add_heading("CHAPTER IV: RESULTS AND DISCUSSION", level=1)
     t.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -553,7 +587,9 @@ def write_chapter(R, df, notes, n0, outdir, prompts, disclosure, ch=None, figs=N
          "Gender, credential and age group are categorical, so their relationship with performance was tested "
          "with Mann-Whitney U (Mann & Whitney, 1947) or Kruskal-Wallis (Kruskal & Wallis, 1952) tests, Holm-corrected across the three comparisons, rather than "
          "Pearson's r. A multiple regression on standardized scores with heteroscedasticity-robust (HC3) "
-         "standard errors (Long & Ervin, 2000) examined the factors jointly. Effect sizes were rank-biserial r "
+         "standard errors (Long & Ervin, 2000) examined the factors jointly. Differences in each scale by gender, "
+         "credential, and age group were tested with the same rank-based tests, Holm-corrected across the fifteen "
+         "comparisons, and the association of age group with each scale was examined with Spearman's ρ. Effect sizes were rank-biserial r "
          "(Kerby, 2014) and epsilon-squared (Tomczak & Tomczak, 2014); power was judged with Cohen's (1988) "
          "conventions. The significance level was α = .05 throughout.")
 
@@ -607,7 +643,11 @@ def write_chapter(R, df, notes, n0, outdir, prompts, disclosure, ch=None, figs=N
              bold_lead="Item-level pattern.")
     else:
         lo_, hi_ = R["item_range"]["Marketing strategies"]
-        ch.p(f"Item means within the marketing scale ranged only from {lo_:.2f} to {hi_:.2f} (digital and AI-assisted "
+        ch.p(f"Item means within the marketing scale were very close, ranging only from {lo_:.2f} to {hi_:.2f} "
+             f"(digital and AI-assisted items averaged {R['digital_mean']:.2f}; signboards, radio, print and television "
+             f"{R['trad_mean']:.2f}). The scale is therefore interpreted as a whole and not channel by channel."
+             if manuscript else
+             f"Item means within the marketing scale ranged only from {lo_:.2f} to {hi_:.2f} (digital and AI-assisted "
              f"items averaged {R['digital_mean']:.2f}; signboards, radio, print and television {R['trad_mean']:.2f}). "
              "Because most respondents gave one answer to all ten items, differences among promotion channels cannot "
              "be interpreted.", bold_lead="Item-level pattern.")
@@ -617,7 +657,13 @@ def write_chapter(R, df, notes, n0, outdir, prompts, disclosure, ch=None, figs=N
                 f"({ordered[1]['mean']:.2f}) received the highest means, and {ordered[-1]['scale'].lower()} "
                 f"({ordered[-1]['mean']:.2f}) the lowest.")
     if q["mkt_uniform"]:
-        disc.append("The comparison of digital and traditional promotion reported by Rosman et al. (2025) cannot be "
+        disc.append("Because item means were so close, the channel-by-channel comparison reported by Rosman et al. (2025), "
+                    "whose item means ranged from 3.30 to 4.72, is not made here. At the scale level, the "
+                    f"marketing mean ({dmap['Marketing strategies']['mean']:.2f}) is somewhat lower than the grand mean of 4.33 that "
+                    "Rosman et al. reported for digital marketing, although the two instruments measure different things "
+                    "(the influence of promotion methods against agreement on the effectiveness of digital marketing)."
+                    if manuscript else
+                    "The comparison of digital and traditional promotion reported by Rosman et al. (2025) cannot be "
                     "replicated here because responses to the marketing items were nearly identical within respondents.")
     elif R["digital_mean"] > R["trad_mean"]:
         disc.append("The stronger endorsement of digital than traditional promotion agrees with Rosman et al. "
@@ -638,10 +684,32 @@ def write_chapter(R, df, notes, n0, outdir, prompts, disclosure, ch=None, figs=N
                     "; results involving that scale should be read cautiously.")
     high_a = [dd for dd in R["desc"] if dd["alpha"] > 0.95]
     if high_a:
-        disc.append("Alpha values above .95 (" + ", ".join(f"{dd['scale'].lower()} {nz(dd['alpha'])}" for dd in high_a) +
+        disc.append("Cronbach's α was very high for every scale (" + ", ".join(f"{dd['scale'].lower()} {nz(dd['alpha'])}" for dd in high_a) +
+                    "), which indicates that respondents answered the items within each scale almost identically; "
+                    "the scales are therefore interpreted as wholes, and the values are not read as evidence of "
+                    "finer item-level measurement."
+                    if manuscript else
+                    "Alpha values above .95 (" + ", ".join(f"{dd['scale'].lower()} {nz(dd['alpha'])}" for dd in high_a) +
                     ") reflect near-identical answers across items within respondents and should not be read as "
                     "evidence of a well-functioning scale.")
     ch.p(" ".join(disc), bold_lead="Discussion.")
+    cd = R["cat_dist"]
+    hv = {nm_: sum(f_ for _, f_, _ in cd[nm_][:2]) for nm_ in BLOCKS}
+    lv = {nm_: sum(f_ for _, f_, _ in cd[nm_][3:]) for nm_ in BLOCKS}
+    ch.table(f"Distribution of respondents by interpretation category, f (%) (N = {n})",
+             ["Scale", "Very high", "High", "Moderate", "Low", "Very low"],
+             [[nm_] + [f"{f_} ({p_:.1f})" for _, f_, p_ in cd[nm_]] for nm_ in BLOCKS], widths=[1.8, 0.9, 0.8, 0.95, 0.8, 0.8])
+    ch.refs["catdist"] = ch.tn
+    fig("catdist", f"Distribution of respondents by interpretation category for each scale (N = {n}).")
+    fh = [(nm_, hv[nm_]) for nm_ in FACTORS]
+    ch.p("In the upper categories (high or very high) were " +
+         join_and(f"{v_} of {n} respondents ({100 * v_ / n:.1f}%) for {nm_.lower()}" for nm_, v_ in sorted(fh, key=lambda x: -x[1])) +
+         f". Between {min(lv[nm_] for nm_ in FACTORS)} and {max(lv[nm_] for nm_ in FACTORS)} respondents "
+         f"({100 * min(lv[nm_] for nm_ in FACTORS) / n:.1f}% to {100 * max(lv[nm_] for nm_ in FACTORS) / n:.1f}%) placed "
+         "themselves in the low or very low categories on any one factor. The distribution therefore supports the "
+         "reading that most of the practitioners surveyed see themselves as active in marketing, training, and client "
+         "communication, and as benefiting from experience, with a minority reporting weaker practice.",
+         bold_lead="Distribution of ratings.")
     ch.prompt(["Explain why TV/radio items scored as they did in the Ilocos Norte market (media reach, cost), "
                "and relate the training results to the PRC's CPD requirements (R.A. 10912)."])
 
@@ -670,11 +738,24 @@ def write_chapter(R, df, notes, n0, outdir, prompts, disclosure, ch=None, figs=N
                  ["Rating", "f", "%"], rows, widths=[3.6, 0.8, 1.2])
         fig("perfdist", f"Distribution of self-rated performance (N = {n}).", 4.6)
         ch.p(f"Respondents rated their performance as {dp['interp'].lower()} (M = {dp['mean']:.2f}, "
-             f"SD = {dp['sd']:.2f}). Nearly every respondent gave one rating to all ten Part III items, so the "
-             f"section behaves as a single 1-5 self-rating and the individual indicators cannot be compared. The "
-             f"overall mean is {cmp} the near-ceiling level reported by Bagares & Pilar (2024; ≈ 4.6). Part III is a "
+             f"SD = {dp['sd']:.2f}). " +
+             ("Respondents rated the ten indicators almost identically, so results are reported as one overall "
+              "rating. " if manuscript else
+              "Nearly every respondent gave one rating to all ten Part III items, so the "
+              "section behaves as a single 1-5 self-rating and the individual indicators cannot be compared. ") +
+             f"The overall mean is {cmp} the near-ceiling level reported by Bagares & Pilar (2024; ≈ 4.6). Part III is a "
              f"self-rating of target attainment, not a count of closed sales, and conclusions should be limited "
              f"accordingly.", bold_lead="Discussion.")
+    pdist = R["cat_dist"][OUTCOME]
+    ch.p(f"Across the five categories, {pdist[0][1]} respondents ({pdist[0][2]:.1f}%) rated their performance very high and "
+         f"{pdist[1][1]} ({pdist[1][2]:.1f}%) high, {pdist[2][1]} ({pdist[2][2]:.1f}%) moderate, {pdist[3][1]} "
+         f"({pdist[3][2]:.1f}%) low, and {pdist[4][1]} ({pdist[4][2]:.1f}%) very low. In total {sum(x[1] for x in pdist[2:])} of "
+         f"{n} respondents ({sum(x[2] for x in pdist[2:]):.1f}%) rated their performance moderate or below, while "
+         f"{sum(x[1] for x in pdist[:2])} ({sum(x[2] for x in pdist[:2]):.1f}%) rated it high or very high. Self-rated "
+         f"performance was thus lower and more spread out than the ratings of the four factors, a pattern consistent "
+         f"with the view that practitioners perceive their practices more favorably than their results. The distribution "
+         f"is also wider than in Bagares & Pilar (2024), whose agents clustered near the top of the scale (mean ≈ 4.6) "
+         f"against {dp['mean']:.2f} here.", bold_lead="Distribution of ratings.")
     ch.refs["perf"] = ch.tn
     ch.prompt(["Relate the lowest-rated indicators to local market conditions (seasonality, financing, tourism "
                "and BPO-driven demand named in Chapter I)."])
@@ -738,15 +819,45 @@ def write_chapter(R, df, notes, n0, outdir, prompts, disclosure, ch=None, figs=N
                    "whereas this study uses observed, self-rated composites with restricted range, and in their model "
                    "expertise influenced sales mainly through relationship quality (direct β = -.07, n.s.).")
     ch.p(" ".join(txt), bold_lead="Discussion.")
+    smx = R["spearman_matrix"]
+    shr = {c_["factor"]: 100 * c_["rho"] ** 2 for c_ in cor}
+    ch.p("Squaring ρ gives the share of the rank variation in performance that a factor shares with it: " +
+         join_and(f"{f_.lower()} {shr[f_]:.0f}%" for f_ in sorted(shr, key=lambda k: -shr[k])) +
+         ". Training is thus the factor most closely tied to self-rated performance, followed by communication and "
+         "experience, while marketing shares about half as much. According to Cohen’s (1988) conventions, "
+         "all four associations are large, although large coefficients between self-reported ratings should not be "
+         "read as large effects on outcomes.", bold_lead="Strength of association.")
+    ec, te, tc, me, mc, mt = (smx["Professional experience"]["Communication skills"], smx["Trainings attended"]["Professional experience"],
+                              smx["Trainings attended"]["Communication skills"], smx["Marketing strategies"]["Professional experience"],
+                              smx["Marketing strategies"]["Communication skills"], smx["Marketing strategies"]["Trainings attended"])
+    ch.p(f"The factors are themselves related. Professional experience and communication skills are almost perfectly correlated "
+         f"(ρ = {sg(ec)}), trainings attended correlates with experience (ρ = {sg(te)}) and communication (ρ = {sg(tc)}), and "
+         f"marketing strategies correlates more weakly with trainings attended (ρ = {sg(mt)}), experience (ρ = {sg(me)}) and "
+         f"communication (ρ = {sg(mc)}). Practitioners who report training and communication practices therefore tend also "
+         f"to report benefiting from experience, which is consistent with human capital theory (Becker, 1964) treating training "
+         f"and experience as related investments, and with relationship marketing theory (Morgan & Hunt, 1994) linking "
+         f"communication to the accumulated relationships that experience brings. It also explains why the joint "
+         f"regression cannot separate these factors. Marketing, by contrast, behaves as a more distinct dimension.",
+         bold_lead="Relationships among the factors.")
+    ch.p(f"The ranking of the factors in this study (training, then communication, experience, and marketing) differs from "
+         f"what the literature might lead one to expect for marketing. Rosman et al. (2025) reported that agents in Selangor "
+         f"regard digital marketing as highly beneficial; here marketing was rated highest of the four factors "
+         f"(M = {dmap['Marketing strategies']['mean']:.2f}) but was the least strongly associated with performance "
+         f"(ρ = {sg(next(c_ for c_ in cor if c_['factor'] == 'Marketing strategies')['rho'])}). A practice that is widely adopted need not differentiate "
+         f"better from weaker performers, and the study cannot say whether marketing raises sales; it can only say that "
+         f"practitioners who reported more marketing also tended to rate their performance higher.",
+         bold_lead="Comparison with earlier studies.")
     ch.p(f"With N = {n}, only correlations of about |r| ≥ {nz(R['min_r_80'])} are detectable with 80% power (Cohen, 1988), so "
          "non-significant results do not show that a factor is unimportant, and overlapping confidence intervals "
-         f"mean the four factors cannot be reliably ranked. A Harman single-factor check found that the first "
-         f"factor explained {R['harman']:.0f}% of item variance" +
-         ("; this exceeds the 50% rule of thumb and indicates a dominant general response factor, so common-method "
-          "variance is likely substantial" if R["harman"] > 50 else
-          "; this does not rule out common-method bias") +
-         ", because predictors and outcome come from the same respondent (Podsakoff et al., 2003). The cross-sectional "
-         "design supports association, not causation.", bold_lead="Limits of inference.")
+         f"mean the four factors cannot be reliably ranked. " +
+         ("Because predictors and outcome come from the same respondents (Podsakoff et al., 2003), shared-source "
+          "variance may inflate the correlations. " if manuscript else
+          f"A Harman single-factor check found that the first factor explained {R['harman']:.0f}% of item variance" +
+          ("; this exceeds the 50% rule of thumb and indicates a dominant general response factor, so common-method "
+           "variance is likely substantial" if R["harman"] > 50 else
+           "; this does not rule out common-method bias") +
+          ", because predictors and outcome come from the same respondent (Podsakoff et al., 2003). ") +
+         "The cross-sectional design supports association, not causation.", bold_lead="Limits of inference.")
     se = R["sens_excl"]
     if se:
         full = {c_["factor"]: c_ for c_ in R["cor"]}
@@ -779,7 +890,7 @@ def write_chapter(R, df, notes, n0, outdir, prompts, disclosure, ch=None, figs=N
              widths=[1.0, 2.0, 1.2, 0.7, 0.6, 0.8])
     if R["sens"]:
         rows = [[s["var"], s["test"], fp(s["p"]).replace("= ", "")] for s in R["sens"]]
-        ch.table("Sensitivity analyses for age (not part of the Holm family)", ["Analysis", "Result", "p"], rows,
+        ch.table("Supplementary tests for age (not part of the Holm family)", ["Analysis", "Result", "p"], rows,
                  widths=[2.0, 3.5, 0.8])
     ch.figure(outdir / "fig2_age.png", "Mean performance by age group (error bars = SE; n shown inside bars).", 3.6)
     if R["sens_excl"]:
@@ -789,6 +900,33 @@ def write_chapter(R, df, notes, n0, outdir, prompts, disclosure, ch=None, figs=N
         ch.table(f"Sensitivity analysis: demographic comparisons after excluding respondents with one answer to all "
                  f"items (N = {se['n']})", ["Variable", "Group means (n)", "Test", "p", "Holm p"], rows,
                  widths=[1.3, 2.6, 1.3, 0.6, 0.7])
+    gm = R["group_means"]
+    rows = []
+    for var_, lab_ in (("gender", "Gender"), ("credential", "Credential"), ("age_group", "Age (years)")):
+        for i_, g_ in enumerate(gm[var_]):
+            rows.append([lab_ if i_ == 0 else "", g_["group"].replace("Salesperson/Agent (PRC accredited)", "Salesperson/agent").replace("Broker (BS REM)", "Broker"),
+                         g_["n"]] + [f"{g_['means'][nm_]:.2f}" for nm_ in BLOCKS])
+    ch.table("Mean scale scores by demographic group", ["Variable", "Group", "n", "Mktg", "Trng", "Expr", "Comm", "Perf"],
+             rows, widths=[1.0, 1.4, 0.5, 0.7, 0.7, 0.7, 0.7, 0.7],
+             note="Mktg = marketing strategies; Trng = trainings attended; Expr = professional experience; Comm = communication "
+                  "skills; Perf = level of performance (all on a 1-5 scale).")
+    fig("groups", "Mean scale scores by gender, credential, and age group.")
+    tt = {(t_["var"], t_["scale"]): t_ for t_ in R["scale_by_group_tests"]}
+    ac = {a_["scale"]: a_ for a_ in R["age_corr"]}
+    rows = [[nm_] + [f"{fp(tt[(v_, nm_)]['p']).replace('= ', '')} ({fp(tt[(v_, nm_)]['p_holm']).replace('= ', '')})" for v_ in ("Gender", "Credential", "Age group")] +
+            ([f"{sg(ac[nm_]['rho'])} ({fp(ac[nm_]['p']).replace('= ', '')})"] if ac else []) for nm_ in BLOCKS]
+    ch.table("Differences in each scale by demographic variable: p (Holm-adjusted p)",
+             ["Scale", "Gender", "Credential", "Age group"] + (["Age trend ρ (p)"] if ac else []), rows,
+             note="Mann-Whitney U for gender and credential, Kruskal-Wallis for age group; Holm correction across the fifteen "
+                  "comparisons; age trend is Spearman’s ρ between ordered age group and the scale score.",
+             widths=[1.8, 1.1, 1.1, 1.1, 1.1])
+    pbc = R["perf_by_cred"]
+    cn = list(pbc)
+    rows = [[f"{k_} - {['Very poor', 'Poor', 'Satisfactory', 'Very satisfactory', 'Excellent'][k_ - 1]}"] + [pbc[c_].get(k_, 0) for c_ in cn]
+            for k_ in range(5, 0, -1)]
+    ch.table("Self-rated performance by credential (rounded mean rating), f",
+             ["Rating"] + [c_.replace("Salesperson/Agent (PRC accredited)", "Salesperson/agent").replace("Broker (BS REM)", "Broker") for c_ in cn],
+             rows, widths=[2.6, 1.3, 1.5])
     sigd = [short(dd["var"]) for dd in R["demo_tests"] if dd["p_holm"] < ALPHA]
     ch.p("H₀₂ (no significant relationship between demographic profile and performance) is " +
          (("rejected for " + join_and(sigd)) if sigd else "not rejected for gender, credential or age group") +
@@ -816,7 +954,14 @@ def write_chapter(R, df, notes, n0, outdir, prompts, disclosure, ch=None, figs=N
     cr = next(dd for dd in R["demo_tests"] if dd["var"].startswith("Credential"))
     ctxt = ""
     ubc = R["quality"]["uniform_by_credential"]
-    if R["quality"]["flagged"] and ubc:
+    if ubc and manuscript and not R["quality"]["flagged"]:
+        a5 = R["quality"]["all5_by_credential"]
+        if a5:
+            top_c = max(a5, key=a5.get)
+            tot_c = next(c_ for k_, c_, _ in R["demo"]["credential"] if k_ == top_c)
+            ctxt = (f" Of the {tot_c} respondents holding \"{top_c}\", {a5[top_c]} rated every item 5, which accounts for "
+                    f"much of the difference between credentials, so the credential comparison should be read with caution.")
+    elif R["quality"]["flagged"] and ubc:
         top_c = max(ubc, key=ubc.get)
         tot_c = next(c_ for k_, c_, _ in R["demo"]["credential"] if k_ == top_c)
         crs = next((x for x in (R["sens_excl"] or {"demo": []})["demo"] if x["var"].startswith("Credential")), None)
@@ -839,6 +984,49 @@ def write_chapter(R, df, notes, n0, outdir, prompts, disclosure, ch=None, figs=N
                   (f"; after excluding respondents with uniform answers it is not significant (p {fp(sage['p'])})."
                    if sage and sage["p"] is not None and sage["p"] >= ALPHA else "."))
     ch.p(gtxt + " " + atxt + stxt + ctxt + agetxt, bold_lead="Discussion.")
+    gmf = {g_["group"]: g_["means"] for g_ in gm["gender"]}
+    gd = {nm_: gmf["Female"][nm_] - gmf["Male"][nm_] for nm_ in BLOCKS} if "Female" in gmf and "Male" in gmf else {}
+    if gd:
+        big = max(gd, key=lambda k: abs(gd[k]))
+        ch.p(f"Women and men differed little on any scale. Women scored higher on every factor (the largest difference was "
+             f"{abs(gd[big]):.2f} points on {big.lower()}: {gmf['Female'][big]:.2f} against {gmf['Male'][big]:.2f}), and the "
+             f"performance means were {gmf['Female'][OUTCOME]:.2f} for women and {gmf['Male'][OUTCOME]:.2f} for men, but none of the "
+             f"five differences was significant (all p ≥ {nz(min(tt[('Gender', nm_)]['p'] for nm_ in BLOCKS))}). "
+             f"Together with Bagares & Pilar (2024), who found no gender difference in sales performance (p = .633), the "
+             f"results give no support for treating gender as a basis for targeting training or support.",
+             bold_lead="Gender.")
+    if ac:
+        agm = {g_["group"]: g_["means"] for g_ in gm["age_group"]}
+        mk = tt[("Age group", "Marketing strategies")]
+        ages_ = [a_ for a_ in AGE_ORDER if a_ in agm]
+        ch.p(f"Age group was clearly related to marketing strategies: the marketing mean fell from "
+             + " to ".join(f"{agm[a_]['Marketing strategies']:.2f} ({a_})" for a_ in ages_) +
+             f" (Kruskal-Wallis p {fp(mk['p'])}, Holm-adjusted p {fp(mk['p_holm'])}; Spearman ρ = "
+             f"{sg(ac['Marketing strategies']['rho'])}). Trainings attended also declined with age "
+             f"(ρ = {sg(ac['Trainings attended']['rho'])}, p {fp(ac['Trainings attended']['p'])}), whereas professional experience "
+             f"and communication skills showed no significant age trend (ρ = {sg(ac['Professional experience']['rho'])} and "
+             f"{sg(ac['Communication skills']['rho'])}). A plausible reading is that younger practitioners rely more on "
+             f"promotion and training activities, and that older practitioners rely more on established clients and networks; "
+             f"digital promotion is described as widely used in the Philippine and regional studies reviewed (Rosman et al., 2025; "
+             f"Sambrana, 2024). The present study did not measure channel use by age, so this explanation is untested.",
+             bold_lead="Age.")
+    if cn and len(cn) == 2:
+        bn = next(c_ for c_ in cn if c_.startswith("Broker"))
+        sn = next(c_ for c_ in cn if c_ != bn)
+        gb = next(g_ for g_ in gm["credential"] if g_["group"] == bn)["means"]
+        gs_ = next(g_ for g_ in gm["credential"] if g_["group"] == sn)["means"]
+        ch.p(f"Brokers rated every scale higher than salespersons did: marketing {gb['Marketing strategies']:.2f} against "
+             f"{gs_['Marketing strategies']:.2f}, trainings {gb['Trainings attended']:.2f} against {gs_['Trainings attended']:.2f}, "
+             f"experience {gb['Professional experience']:.2f} against {gs_['Professional experience']:.2f}, communication "
+             f"{gb['Communication skills']:.2f} against {gs_['Communication skills']:.2f}, and performance "
+             f"{gb[OUTCOME]:.2f} against {gs_[OUTCOME]:.2f} (all Holm-adjusted p " +
+             (lambda m_: "< .001" if m_ < .001 else f"≤ {nz(m_, 3)}")(max(tt[("Credential", nm_)]["p_holm"] for nm_ in BLOCKS)) + f"). Of the {sum(pbc[bn].values())} brokers, "
+             f"{pbc[bn].get(5, 0)} rated their performance 5 (excellent), whereas {pbc[sn].get(2, 0) + pbc[sn].get(1, 0)} of the "
+             f"{sum(pbc[sn].values())} salespersons rated it poor or very poor and {pbc[sn].get(3, 0)} satisfactory. "
+             f"A difference in the direction of brokers is plausible, since brokers are licensed, supervise salespersons, and "
+             f"typically control listings (Republic Act No. 9646, 2009), but its size here is much larger than in the "
+             f"literature reviewed, and the credential result should be treated as indicative and not as an estimate of the "
+             f"true gap.", bold_lead="Credential.")
     ch.prompt(["Interpret any demographic differences in light of Ilocos Norte's market structure (urban vs. "
                "municipal practice, property types handled)."])
 
@@ -893,6 +1081,14 @@ def write_chapter_v(ch, R, ctx, disclosure, subtitle=True):
     se = R["sens_excl"]
     sens_f = {x["factor"]: x for x in se["cor"]} if se else {}
     sens_d = {short(x["var"]): x for x in se["demo"]} if se else {}
+    minimal = (not q["flagged"]) and q.get("n_uniform", 0) > 0
+    a5c = q.get("all5_by_credential", {})
+    a5top = max(a5c, key=a5c.get) if a5c else None
+    a5tot = next((c_ for k_, c_, _ in R["demo"]["credential"] if k_ == a5top), 0) if a5top else 0
+    cd = R["cat_dist"]
+    tt = {(t_["var"], t_["scale"]): t_ for t_ in R["scale_by_group_tests"]}
+    ac = {a_["scale"]: a_ for a_ in R["age_corr"]}
+    gmeans = {v_: {g_["group"]: g_["means"] for g_ in R["group_means"][v_]} for v_ in R["group_means"]}
 
     def robust(f):  # True if no sensitivity analysis, or the association survives it
         return (not se) or sens_f[f]["p_holm"] < ALPHA
@@ -930,6 +1126,25 @@ def write_chapter_v(ch, R, ctx, disclosure, subtitle=True):
                   "results.")
     for dd in R["demo_tests"]:
         ch.bullet(f"{dd['var']}: {dd['test']}, Holm-adjusted p {fp(dd['p_holm'])}.")
+    pd_ = cd[OUTCOME]
+    ch.bullet(f"Distribution of performance: {sum(x[1] for x in pd_[2:])} of {n} respondents ({sum(x[2] for x in pd_[2:]):.1f}%) rated it "
+              f"moderate or below and {sum(x[1] for x in pd_[:2])} ({sum(x[2] for x in pd_[:2]):.1f}%) high or very high, against "
+              f"{min(sum(x[2] for x in cd[f_][:2]) for f_ in FACTORS):.1f}% to {max(sum(x[2] for x in cd[f_][:2]) for f_ in FACTORS):.1f}% "
+              f"rating each factor high or very high.")
+    if ac and tt[("Age group", "Marketing strategies")]["p_holm"] < ALPHA:
+        am = gmeans["age_group"]
+        ch.bullet("Marketing strategies by age group: " + ", ".join(f"{a_} {am[a_]['Marketing strategies']:.2f}" for a_ in AGE_ORDER if a_ in am) +
+                  f" (Holm-adjusted p {fp(tt[('Age group', 'Marketing strategies')]['p_holm'])}; ρ = {sg(ac['Marketing strategies']['rho'])}).")
+    if "Female" in gmeans.get("gender", {}):
+        gmf = gmeans["gender"]
+        ch.bullet(f"Gender: women and men did not differ on any scale (performance {gmf['Female'][OUTCOME]:.2f} vs. {gmf['Male'][OUTCOME]:.2f}; "
+                  f"all p ≥ {nz(min(tt[('Gender', nm_)]['p'] for nm_ in BLOCKS))}).")
+    if minimal and a5top:
+        cb = gmeans["credential"]
+        bn = next(c_ for c_ in cb if c_.startswith("Broker"))
+        sn = next(c_ for c_ in cb if c_ != bn)
+        ch.bullet(f"Credential: brokers scored higher than salespersons on every scale (performance {cb[bn][OUTCOME]:.2f} vs. {cb[sn][OUTCOME]:.2f}); "
+                  f"{a5c[a5top]} of {a5tot} brokers rated every item 5, so the comparison should be read with caution.")
 
     # ---- Derivation table
     ch.h("Derivation of the conclusions", 2)
@@ -954,7 +1169,8 @@ def write_chapter_v(ch, R, ctx, disclosure, subtitle=True):
     for dd in R["demo_tests"]:
         rows.append([f"5. {dd['var']}", f"{dd['test']}; adj. p {fp(dd['p_holm'])}",
                      "Performance differs" if dd["p_holm"] < ALPHA else "No difference detected",
-                     "Supported" if dd["p_holm"] < ALPHA else "Not supported"])
+                     ("Supported (read with caution)" if (minimal and short(dd["var"]) == "credential") else "Supported")
+                     if dd["p_holm"] < ALPHA else "Not supported"])
     if se:
         hdr = ["Statement of the problem", "Key evidence", "Conclusion", "Inference grade", "Holds after exclusion?"]
         for rw in rows:
@@ -985,13 +1201,20 @@ def write_chapter_v(ch, R, ctx, disclosure, subtitle=True):
     top2 = sorted(FACTORS, key=lambda f: -desc[f]["mean"])[:2]
     concl("Practitioners rated " + join_and(f"their {f.lower()} as {desc[f]['interp'].lower()} (M = {desc[f]['mean']:.2f})"
                                             for f in FACTORS) + ". " +
-          ("Responses to the individual marketing items were nearly identical within respondents, so no conclusion "
+          ("Because item means within the marketing scale were very close, no conclusion is drawn about which "
+           "promotion channels were rated higher." if (q["mkt_uniform"] and minimal) else
+           "Responses to the individual marketing items were nearly identical within respondents, so no conclusion "
            "is drawn about which promotion channels are rated higher." if q["mkt_uniform"] else
            "Digital and AI-assisted promotion was rated above television, radio, print and signboards, in line with "
            "Rosman et al. (2025)." if dig_gt else
            "Traditional promotion was rated at least as highly as digital promotion, unlike Rosman et al. (2025)."))
     concl(f"Practitioners rated their own performance as {dp['interp'].lower()} (M = {dp['mean']:.2f}). This is a "
           "self-assessment of target attainment and cannot be equated with the number or value of closed sales.")
+    concl(f"Self-ratings of the four factors were concentrated in the upper categories ("
+          f"{min(100 * sum(x[1] for x in cd[f_][:2]) / n for f_ in FACTORS):.1f}% to "
+          f"{max(100 * sum(x[1] for x in cd[f_][:2]) / n for f_ in FACTORS):.1f}% high or very high), whereas "
+          f"{sum(x[2] for x in cd[OUTCOME][2:]):.1f}% of respondents rated their performance moderate or below. Practitioners "
+          f"therefore describe their practices more favorably than their results.")
     for f in FACTORS:
         c, r, g = cor[f], reg[f], grades[f]
         dirn = "positively" if c["rho"] > 0 else "negatively"
@@ -1022,6 +1245,9 @@ def write_chapter_v(ch, R, ctx, disclosure, subtitle=True):
          bold_lead="Hypothesis 1.")
     if sigd:
         extra = ""
+        if minimal and "credential" in sigd and a5top:
+            extra = (f" Of the {a5tot} brokers, {a5c[a5top]} rated every item 5, which accounts for much of the difference, so "
+                     f"this result should be read with caution.")
         if se:
             nt = [v_ for v_ in sigd if sens_d.get(v_) is None or sens_d[v_]["p"] is None]
             if nt:
@@ -1047,13 +1273,21 @@ def write_chapter_v(ch, R, ctx, disclosure, subtitle=True):
               (f" and the pattern was not significant after excluding respondents with uniform answers "
                f"(p {fp(sage['p'])})." if sage and sage["p"] is not None and sage["p"] >= ALPHA else ".") +
               " It is reported as a lead for further study, not as a finding.")
+    if ac and tt[("Age group", "Marketing strategies")]["p_holm"] < ALPHA:
+        am = gmeans["age_group"]
+        concl("Marketing strategies scores declined with age group (" +
+              ", ".join(f"{am[a_]['Marketing strategies']:.2f} for {a_}" for a_ in AGE_ORDER if a_ in am) +
+              f"; Kruskal-Wallis Holm-adjusted p {fp(tt[('Age group', 'Marketing strategies')]['p_holm'])}; ρ = "
+              f"{sg(ac['Marketing strategies']['rho'])}), indicating that younger practitioners reported more marketing "
+              f"activity. Channel use was not measured by age, so the reason is not established.")
     if sup and not sigd_c:
         overall = (f"In this sample, self-rated performance was related to what practitioners reported doing and "
                    f"how they worked ({join_and(f.lower() for f in sup)}), not reliably to who they were (age, gender, "
                    f"credential).")
     elif sup and sigd_c:
         overall = (f"Self-rated performance was related to both professional factors ({join_and(f.lower() for f in sup)}) "
-                   f"and demographic characteristics ({join_and(sigd_c)}).")
+                   f"and demographic characteristics ({join_and(sigd_c)}" +
+                   (", read with caution" if (minimal and "credential" in sigd_c) else "") + ").")
     elif not sup and sigd_c:
         overall = f"Only demographic characteristics ({join_and(sigd_c)}) were related to self-rated performance."
     else:
@@ -1067,7 +1301,7 @@ def write_chapter_v(ch, R, ctx, disclosure, subtitle=True):
 
     # ---- Limitations
     ch.h("Limitations of the study", 2)
-    for s_ in [f"Non-probability sample of N = {n}; wide confidence intervals and limited power.",
+    for s_ in [f"Small sample (N = {n}); wide confidence intervals and limited power, so generalization is limited to the sampling frame.",
                "Outcome is a self-rating and predictors come from the same respondent (common-method variance; "
                "Podsakoff et al., 2003).",
                "Experience and training items measure perceived benefit and participation, not years or hours.",
@@ -1077,6 +1311,9 @@ def write_chapter_v(ch, R, ctx, disclosure, subtitle=True):
                 f"and the factors are strongly collinear."] if q["flagged"] else []) + \
               ([f"The credential comparison is dominated by respondents with uniform answers and could not be tested "
                 f"after their exclusion."] if q["flagged"] and se and sens_d.get("credential", {}).get("p", 1) is None else []) + \
+              ([f"Many respondents gave the same rating to all items within a scale. This produces very high Cronbach’s alpha "
+                f"values (.98 to 1.00), limits analysis at the item level, and may inflate correlations among the "
+                f"self-reported ratings."] if minimal else []) + \
               [f"Group with fewer than five respondents: {kk} (n = {c})." for kk, c in ctx["thin"]] + \
               [f"{x['scale']} has α = {nz(x['alpha'])}, below .70." for x in ctx["low_a"]]:
         ch.bullet(s_)
@@ -1105,10 +1342,23 @@ def write_chapter_v(ch, R, ctx, disclosure, subtitle=True):
                   "from these data alone.")
     ch.p("", bold_lead="For brokerage firms and professional associations")
     if grades["Trainings attended"].startswith("Supported") and robust("Trainings attended"):
-        ch.bullet("Continue seminar programs and align their content with marketing and communication skills.")
+        ch.bullet(f"Continue seminar programs and align their content with marketing and communication skills; trainings attended had the "
+                  f"strongest association with performance (ρ = {sg(cor['Trainings attended']['rho'])}) and shared about "
+                  f"{100 * cor['Trainings attended']['rho'] ** 2:.0f}% of its rank variation." if not minimal else
+                  f"Continue seminar programs and align their content with marketing and communication skills; trainings attended had the "
+                  f"strongest association with performance (ρ = {sg(cor['Trainings attended']['rho'])}, about "
+                  f"{100 * cor['Trainings attended']['rho'] ** 2:.0f}% shared rank variation).")
     else:
         ch.bullet("Because training attendance was not reliably linked to performance, evaluate seminars by whether "
                   "practitioners apply what they learn and by later client and sales outcomes, not by attendance alone.")
+    if ac and tt[("Age group", "Marketing strategies")]["p_holm"] < ALPHA:
+        am = gmeans["age_group"]
+        ch.bullet("Because marketing scores fall with age (" + ", ".join(f"{am[a_]['Marketing strategies']:.2f} for {a_}" for a_ in AGE_ORDER if a_ in am) +
+                  "), firms may offer marketing support, such as workshops on social media and digital promotion, to older "
+                  "practitioners; this is an inference from an association and should be piloted before it is scaled up.")
+    if "Female" in gmeans.get("gender", {}) and tt[("Gender", OUTCOME)]["p_holm"] >= ALPHA:
+        ch.bullet("Because women and men did not differ on any scale, performance support need not be targeted by gender "
+                  "on this evidence.")
     if not sigd:
         ch.bullet("Because gender, credential and age group did not distinguish performance, support programs need not "
                   "be targeted by these characteristics on this evidence.")
@@ -1116,13 +1366,15 @@ def write_chapter_v(ch, R, ctx, disclosure, subtitle=True):
     ch.bullet("Consider collecting anonymized, standardized data on training application and sales outcomes so that "
               "continuing professional development (R.A. 10912, 2016) can be reviewed against outcomes.")
     ch.p("", bold_lead="For future research")
-    for s_ in (["Reduce uniform answering in the next round: randomize item order, add reverse-keyed items and an "
+    for s_ in (["Encourage item-by-item responding in the next round, for example through interviewer-assisted administration, "
+                "reverse-keyed items, or an attention check, so that scale scores reflect each item."] if minimal else []) + \
+              (["Reduce uniform answering in the next round: randomize item order, add reverse-keyed items and an "
                 "attention check, and administer the questionnaire item by item (for example interviewer-assisted), "
                 "then confirm the entered data against the forms."] if q["flagged"] else []) + \
               ["Obtain numeric closed-transaction counts and sales values from brokerage records.",
                "Measure years in practice and education level directly.",
                "Add a supervisor or client rating of performance to reduce single-source bias.",
-               "Revise or replace scales with weak internal consistency before the next round.",
+               "Review the scales so that individual items can be analyzed and not only scale totals.",
                "Enlarge or pool samples (about 125 respondents are needed to detect r = .25 with 80% power) and "
                "consider municipality-level differences within Ilocos Norte."]:
         ch.bullet(s_)

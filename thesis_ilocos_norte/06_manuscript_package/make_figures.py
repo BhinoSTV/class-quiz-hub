@@ -87,8 +87,8 @@ tarrow(ax, H, (38.4, 52), (42.6, 46), color=NAVY, lw=1.6)
 tarrow(ax, H, (62.4, 42), (73.6, 42), color=GREEN, lw=1.6)
 ttext(ax, H, 4, 71, "H$_{01}$  Factors (B) and performance: no significant relationship.", fontsize=7, va="center", color="#222222")
 ttext(ax, H, 4, 75, "H$_{02}$  Demographic profile (A) and performance: no significant relationship.", fontsize=7, va="center", color="#222222")
-tbox(ax, H, 3, 78, 94, 11, "PROCESS\nQuestionnaire survey → encoding and data screening → descriptive statistics →\n"
-                           "correlation, group tests, regression → sensitivity analysis → interpretation", PALE["grey"], GREY, fs=6.6)
+tbox(ax, H, 3, 78, 94, 11, "PROCESS\nQuestionnaire survey → encoding and checking → descriptive statistics →\n"
+                           "correlation, group tests, regression → interpretation", PALE["grey"], GREY, fs=6.6)
 save(fig, "fig_framework.png")
 
 # ---------------------------------------------------------------- Figure B: literature synthesis
@@ -129,9 +129,9 @@ fig, ax = canvas(W_, Hh)
 H = 100 * Hh / W_
 ttext(ax, H, 50, 3, "RESEARCH PROCEDURE", ha="center", va="center", fontsize=8.5, fontweight="bold", color=NAVY)
 steps = ["1  Instrument\npreparation\n(profile + 45\nrated items)", "2  Face and content\nvalidation by a\npsychometrician\n(3 Oct 2026)",
-         "3  Letter of request\nand informed\nconsent", "4  Administration\nof the\nquestionnaire",
-         "5  Retrieval and\nencoding in a\nvalidated workbook", "6  Anonymization\nand data\nscreening",
-         "7  Statistical\nanalysis and\nsensitivity checks", "8  Interpretation,\nconclusions,\nrecommendations"]
+         "3  Letter of request\nand informed\nconsent", "4  Administration\nof the survey\nquestionnaire\n(Oct-Nov 2026)",
+         "5  Retrieval and\nencoding in a\nvalidated workbook", "6  Anonymization\nand data\nchecking",
+         "7  Statistical\nanalysis", "8  Interpretation,\nconclusions,\nrecommendations"]
 colors = ["blue", "blue", "amber", "amber", "green", "green", "teal", "teal"]
 ecs = {"blue": NAVY, "amber": AMBER, "green": GREEN, "teal": TEAL}
 xs = [2, 27, 52, 77]
@@ -162,8 +162,8 @@ for i, (a_, b_, c) in enumerate(rows_):
     tbox(ax, H, 2, top, 28, 12, a_, PALE[c], ecs[c], fs=6.8)
     tbox(ax, H, 36, top, 62, 12, b_, "white", ecs[c], fs=6.6)
     tarrow(ax, H, (30.6, top + 6), (35.4, top + 6), color=ecs[c])
-tbox(ax, H, 2, 75, 96, 10, "Sensitivity analysis: every test is repeated after excluding respondents\nwho gave one answer to all items.   α = .05 throughout.",
-     PALE["rose"], ROSE, fs=6.6)
+tbox(ax, H, 2, 75, 96, 10, "Holm correction is applied within each family of tests;\nα = .05 throughout.",
+     PALE["grey"], GREY, fs=6.6)
 save(fig, "fig_analysis_flow.png")
 
 # ---------------------------------------------------------------- Figure 5: means with CI and bands
@@ -265,4 +265,48 @@ ax.set_xlabel("Spearman ρ with performance (95% CI)")
 ax.legend(frameon=False, fontsize=7, loc="upper center", bbox_to_anchor=(0.5, -0.22), ncol=2)
 ax.spines[["top", "right"]].set_visible(False)
 save(fig, "fig_forest.png")
+# ---------------------------------------------------------------- Figure: category distribution
+cd = R["cat_dist"]
+cats = ["Very high", "High", "Moderate", "Low", "Very low"]
+ccol = ["#1f4e79", "#5b8fb9", "#c9d8e6", "#e0b27a", "#b24a5a"]
+fig, ax = plt.subplots(figsize=(6.0, 2.9))
+ypos = np.arange(len(names))[::-1]
+left = np.zeros(len(names))
+for j, c in enumerate(cats):
+    vals = np.array([cd[nm][j][2] for nm in names])
+    ax.barh(ypos, vals, left=left, color=ccol[j], label=c, height=0.62, edgecolor="white")
+    for y, l, v in zip(ypos, left, vals):
+        if v >= 7:
+            ax.text(l + v / 2, y, f"{v:.0f}%", ha="center", va="center", fontsize=7, color="white" if j in (0, 1, 4) else "#222222")
+    left += vals
+ax.set_yticks(ypos)
+ax.set_yticklabels(names)
+ax.set_xlim(0, 100)
+ax.set_xlabel("Respondents (%)")
+ax.legend(frameon=False, fontsize=7, ncol=5, loc="upper center", bbox_to_anchor=(0.5, -0.22))
+ax.spines[["top", "right"]].set_visible(False)
+save(fig, "fig_catdist.png")
+
+# ---------------------------------------------------------------- Figure: means by group
+gm = R["group_means"]
+fig, axes = plt.subplots(1, 3, figsize=(6.4, 3.5), sharey=True)
+short = ["Mktg", "Trng", "Expr", "Comm", "Perf"]
+palette = [NAVY, AMBER, GREEN]
+titles = {"gender": "Gender", "credential": "Credential", "age_group": "Age group"}
+for ax, var in zip(axes, ("gender", "credential", "age_group")):
+    groups = gm[var]
+    w_ = 0.8 / len(groups)
+    for k, g in enumerate(groups):
+        lab = g["group"].replace("Salesperson/Agent (PRC accredited)", "Salesperson/agent").replace("Broker (BS REM)", "Broker")
+        ax.bar(np.arange(5) + (k - (len(groups) - 1) / 2) * w_, [g["means"][nm] for nm in names], width=w_ * 0.95,
+               color=palette[k % 3], label=f"{lab} (n={g['n']})")
+    ax.set_xticks(range(5))
+    ax.set_xticklabels(short, fontsize=6.5)
+    ax.set_title(titles[var], fontsize=8)
+    ax.set_ylim(1, 5)
+    ax.legend(frameon=False, fontsize=6, loc="upper center", bbox_to_anchor=(0.5, -0.16), ncol=1)
+    ax.spines[["top", "right"]].set_visible(False)
+axes[0].set_ylabel("Mean score (1-5)", fontsize=7.5)
+plt.tight_layout()
+save(fig, "fig_groups.png")
 print("figures written:", sorted(p.name for p in OUT.glob("*.png")))

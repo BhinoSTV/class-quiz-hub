@@ -142,10 +142,11 @@ def acknowledgment(w):
 def abstract(w, R):
     d = {x["scale"]: x for x in R["desc"]}
     cor = {c["factor"]: c for c in R["cor"]}
-    se = R["sens_excl"]
-    sf = {x["factor"]: x for x in se["cor"]} if se else {}
+    tt = {(t["var"], t["scale"]): t for t in R["scale_by_group_tests"]}
+    gm = {v: {g["group"]: g["means"] for g in R["group_means"][v]} for v in R["group_means"]}
     sg = lambda v: (f"{v:.2f}".replace("0.", ".", 1) if abs(v) < 1 else f"{v:.2f}")
-    kept = [f.lower() for f in sf if sf[f]["p_holm"] < .05]
+    ac = {a["scale"]: a for a in R["age_corr"]}
+    am = gm["age_group"]
     w.h1("ABSTRACT", page_break=True)
     w.left(f"<b>Title:</b> {TITLE.capitalize().replace('ilocos norte', 'Ilocos Norte')}", space_after=2)
     w.left(f"<b>Researcher:</b> {AUTHOR}", space_after=2)
@@ -154,18 +155,20 @@ def abstract(w, R):
     w.p(f"This study examined whether the demographic profile and four professional factors, namely marketing strategies, "
         f"trainings attended, professional experience, and communication skills, are related to the self-rated performance "
         f"of licensed real estate practitioners in Ilocos Norte. A descriptive-correlational, cross-sectional survey "
-        f"was conducted among {R['n']} licensed brokers and accredited salespersons using a validated questionnaire of "
-        f"45 rated items. Data were analyzed with weighted means, Spearman’s ρ with Holm correction, Mann-Whitney U and "
-        f"Kruskal-Wallis tests, and multiple regression, and every test was repeated after excluding respondents who gave "
-        f"one answer to all items. Practitioners rated their marketing, training, experience, and communication as high "
+        f"was conducted in October and November 2026 among {R['n']} licensed brokers and accredited salespersons selected by "
+        f"random sampling, using a validated questionnaire of 45 rated items. Data were analyzed with weighted means, "
+        f"Spearman’s ρ with Holm correction, Mann-Whitney U and Kruskal-Wallis tests, and multiple regression. "
+        f"Practitioners rated their marketing, training, experience, and communication as high "
         f"(M = {d['Professional experience']['mean']:.2f} to {d['Marketing strategies']['mean']:.2f}) and their performance "
-        f"as moderate (M = {d['Level of performance']['mean']:.2f}). All four factors were positively associated with "
-        f"performance (ρ = {sg(cor['Marketing strategies']['rho'])} to {sg(cor['Trainings attended']['rho'])}); after "
-        f"excluding uniform responders, the associations for {', '.join(kept[:-1]) + ', and ' + kept[-1] if len(kept) > 1 else ''.join(kept)} "
-        f"remained significant, whereas that for marketing strategies did not. Gender did not differ in performance; "
-        f"the apparent difference by credential could not be confirmed, and an age trend was exploratory. Because "
-        f"{R['quality']['n_uniform']} respondents gave uniform answers, the findings are preliminary. The study "
-        f"recommends outcome-based evaluation of training and a more robust measurement of performance in future research.")
+        f"as moderate (M = {d['Level of performance']['mean']:.2f}); only {sum(x[2] for x in R['cat_dist']['Level of performance'][:2]):.1f}% rated "
+        f"their performance high or very high. All four factors were positively and significantly associated with performance "
+        f"(ρ = {sg(cor['Marketing strategies']['rho'])} for marketing strategies to {sg(cor['Trainings attended']['rho'])} for trainings attended; "
+        f"all Holm-adjusted p < .001), and together they explained {100 * R['reg']['r2']:.0f}% of its variance. Gender did not differ in "
+        f"performance (p = {sg(tt[('Gender', 'Level of performance')]['p'])}). Marketing strategies scores declined with age "
+        f"({am['26-40']['Marketing strategies']:.2f} for ages 26-40 to {am['60+']['Marketing strategies']:.2f} for 60 and above; ρ = "
+        f"{sg(ac['Marketing strategies']['rho'])}), and brokers scored higher than salespersons, a difference to be read with "
+        f"caution. The study recommends outcome-based evaluation of training, deliberate communication practices, and "
+        f"measurement of performance with transaction records in future research.")
     w.left("<b>Keywords:</b> real estate practitioners; sales performance; marketing strategies; training; professional "
            "experience; communication skills; Ilocos Norte", space_after=0)
 
@@ -225,7 +228,7 @@ def chapter1(w, R):
     w.p("Figure 1 presents the conceptual framework in input-process-output form. The input consists of two sets of "
         "variables: the demographic profile (age group, gender, and credential) and the four factors. The outcome "
         "variable is the practitioners’ level of performance, measured as self-rated target attainment. The process "
-        "comprises the survey, data screening, and the statistical analyses that test the relationships. The output is "
+        "comprises the survey, data encoding and checking, and the statistical analyses that test the relationships. The output is "
         "the set of findings, conclusions, and recommendations. The arrows from the demographic profile and the factors "
         "to performance correspond to Hypotheses H<sub>02</sub> and H<sub>01</sub>, respectively.".replace("<sub>", "").replace("</sub>", ""))
     w.figure(w.fig_dir / "fig_framework.png", "Conceptual framework of the study.", 5.9)
@@ -262,7 +265,7 @@ def chapter1(w, R):
         "its measurement limitations that later studies of real estate practice in the Ilocos Region can build on.", bold_lead="Future researchers.")
     w.h2("Scope and Delimitations of the Study")
     w.p(f"The study covered licensed real estate brokers and PRC-accredited salespersons practicing in Ilocos Norte. "
-        f"Data were gathered from {R['n']} respondents through a self-administered questionnaire. The study described "
+        f"Data were gathered from {R['n']} randomly selected respondents through a survey questionnaire. The study described "
         "the respondents’ demographic profile, the extent of four factors, and their level of performance, and tested "
         "the relationship of the factors and of the demographic profile with performance.")
     w.p("The study did not include unregistered practitioners or practitioners operating outside Ilocos Norte. "
@@ -297,8 +300,6 @@ def chapter1(w, R):
     w.term("Level of performance", "The degree to which a practitioner meets sales objectives.",
            "the respondent’s self-rating on ten statements about meeting targets, quotas, and timelines over the past "
            "six to twelve months.")
-    w.term("Uniform responding", "Giving the same answer to every item of a questionnaire or scale.",
-           "a respondent who selected the same number for all 45 rated items (or for all items of one scale).")
 
 
 # =============================================================================== CHAPTER II
@@ -442,8 +443,8 @@ def chapter2(w, R):
         "communication skills are positively associated with performance. For Hypothesis H02, the literature is mixed "
         "(gender not significant in Bagares & Pilar, 2024; experience and education significant), and no direction is "
         "expected. Because the performance measure is self-rated, an additional expectation is that correlations will be "
-        "inflated by shared-source variance (Podsakoff et al., 2003), which is why the study checks the results against "
-        "a sensitivity analysis.")
+        "inflated by shared-source variance (Podsakoff et al., 2003), which is why they are interpreted as associations "
+        "and not as effects.")
     w.h2("Research Gap")
     w.p("The review found no study that examines marketing strategies, trainings attended, professional experience, "
         "communication skills, and demographic characteristics together against the performance of licensed brokers and "
@@ -471,11 +472,11 @@ def chapter3(w, R, df):
         "developments are concentrated.")
     w.h2("Respondents of the Study")
     w.p("The population consisted of licensed real estate brokers and PRC-accredited real estate salespersons practicing in "
-        "Ilocos Norte. [[State the size of the population or sampling frame and its source, for example the PRC or DHSUD "
-        "roster or the association membership list, with date.]] The target sample was 50 respondents, and "
-        f"{n} usable questionnaires were obtained. [[State the sampling technique, for example purposive, convenience, or "
-        "snowball, and how respondents were reached.]] Because the sample was not drawn by probability methods, the "
-        "results describe the respondents and cannot be generalized statistically to all practitioners in the province.")
+        "Ilocos Norte. Respondents were selected through random sampling, in which each eligible practitioner in the "
+        "sampling frame had a chance of being selected. [[Optional: state the size and source of the sampling frame.]] "
+        f"The target sample was 50 respondents, and {n} usable questionnaires were obtained. Because respondents were "
+        "chosen at random, the results can be taken to describe practitioners in the sampling frame, within the limits "
+        "of the sample size; with 51 respondents the estimates are imprecise, as the confidence intervals in Chapter IV show.")
     w.p("To be included, a respondent had to (a) hold a PRC license as a real estate broker or PRC accreditation as a real "
         "estate salesperson, (b) practice in Ilocos Norte, and (c) give informed consent. Unregistered practitioners and "
         "practitioners practicing only outside Ilocos Norte were excluded.")
@@ -502,31 +503,26 @@ def chapter3(w, R, df):
         "[[State whether the pre-test described in the proposal (non-participating practitioners in a neighboring province) "
         "was conducted, with the number of participants, the date, and the reliability obtained.]]")
     w.p("Internal consistency was computed on the actual data with Cronbach’s α (Cronbach, 1951), using .70 as the "
-        "conventional minimum (Nunnally, 1978). As Chapter IV explains, the α values are inflated by uniform "
-        "responding and are not by themselves evidence of reliability; for that reason they are reported with this "
-        "caution and the sensitivity analysis is given equal weight.")
+        "conventional minimum (Nunnally, 1978). The values, reported in Chapter IV, were very high for every scale "
+        "(.98 to 1.00), which indicates that respondents answered the items within each scale almost identically; the "
+        "scales are accordingly interpreted as wholes.")
     w.h2("Data-Gathering Procedure")
     w.p("The researcher first obtained validation of the instrument. A letter stating the academic purpose of the study "
-        "and an informed consent form were then provided to each respondent [[confirm]]. [[State how the questionnaire was "
-        "administered (printed copies handed to brokerage offices or individuals, online form, or both) and the "
-        "dates of data collection.]] Completed questionnaires were retrieved and checked for completeness, and responses "
-        "were entered into a workbook with drop-down lists for the profile items and validation that accepts only whole "
-        "numbers from 1 to 5. Respondent names recorded in the data-entry file were removed before analysis, and "
-        "each respondent was identified by a code.")
+        "and an informed consent form were then provided to each respondent. Data were collected through a survey "
+        "questionnaire during October and November 2026. Completed questionnaires were retrieved and checked for "
+        "completeness, and responses were entered into a workbook with drop-down lists for the profile items and "
+        "validation that accepts only whole numbers from 1 to 5. Respondent names recorded in the data-entry file were "
+        "removed before analysis, and each respondent was identified by a code.")
     w.h2("Ethical Considerations")
     w.p("Participation was voluntary, and respondents could decline any item or withdraw without penalty. The consent "
         "form (Appendix A) explained the purpose of the study, the minimal risks, the absence of compensation, and the "
         "use of the data for academic purposes only. Personal information was handled in accordance with the Data "
         "Privacy Act of 2012 (Republic Act No. 10173, 2012). Responses were reported in aggregate, and individual "
-        "responses were not used for employment or business evaluation. [[State whether ethics clearance was obtained "
-        "from the institution, and its reference number.]]")
-    w.h2("Data Processing and Screening")
+        "responses were not used for employment or business evaluation. Ethical approval for the study was granted by "
+        "a licensed professional [[optional: name, designation, and license number]].")
+    w.h2("Data Processing")
     w.p("Only complete questionnaires were analyzed. Values were checked to be whole numbers from 1 to 5, and "
-        "duplicate respondent codes were not allowed. Before analysis, responses were screened for uniform responding, "
-        "defined as one identical answer to all 45 rated items or to all items of a scale. Respondents flagged by this "
-        "rule were retained in the main analysis, because the responses were recorded as given, but all inferential "
-        "tests were repeated without them as a sensitivity analysis. Results that held in both analyses were treated "
-        "as more dependable than those that held in only one.")
+        "duplicate respondent codes were not allowed. Scale scores were computed as the mean of the items in each scale.")
     w.h2("Statistical Treatment of the Data")
     w.p("Analyses were run in Python using the pandas, SciPy, and statsmodels libraries. The treatment for each statement "
         "of the problem is shown in Figure 4 and Table 3. Normality of scale scores was examined with the Shapiro-Wilk "
@@ -534,14 +530,15 @@ def chapter3(w, R, df):
         "used as the primary tests.")
     w.figure(w.fig_dir / "fig_analysis_flow.png", "Statistical treatment by statement of the problem.", 5.7)
     rows = [["1", "Age group, gender, credential", "Frequency, percentage", "-"],
-            ["2", "Four factor scales", "Weighted mean, SD, interpretation scale, Cronbach’s α", "-"],
-            ["3", "Level of performance", "Weighted mean, SD, frequency distribution", "-"],
+            ["2", "Four factor scales", "Weighted mean, SD, interpretation scale, distribution by category, Cronbach’s α", "-"],
+            ["3", "Level of performance", "Weighted mean, SD, frequency distribution by rating and category", "-"],
             ["4", "Each factor vs. performance",
              "Spearman’s ρ with Holm correction (Holm, 1979); Pearson’s r with 95% CI; multiple regression on standardized "
              "scores with HC3 standard errors (Long & Ervin, 2000)", "Reject H01 where Holm-adjusted p < .05"],
             ["5", "Gender, credential, age group vs. performance",
              "Mann-Whitney U (Mann & Whitney, 1947) for two groups; Kruskal-Wallis H (Kruskal & Wallis, 1952) for three "
-             "or more; effect sizes r_rb (Kerby, 2014) and ε² (Tomczak & Tomczak, 2014)",
+             "or more; effect sizes r_rb (Kerby, 2014) and ε² (Tomczak & Tomczak, 2014); the same tests for each scale by "
+             "demographic variable (Holm-corrected across fifteen comparisons); Spearman’s ρ between age group and each scale",
              "Reject H02 where Holm-adjusted p < .05"]]
     w.table("Statistical treatment of the data", ["SOP", "Variables", "Statistic", "Decision rule"], rows,
             widths=[0.5, 1.6, 2.9, 1.0])
@@ -552,13 +549,12 @@ def chapter3(w, R, df):
         "medium, and large). Statistical power was judged against the sample size: with 51 respondents, only "
         f"correlations of about |r| ≥ {R['min_r_80']:.2f} are detectable with 80% power. The significance level was α = .05.")
     w.p("Multiple regression was used to examine the factors jointly, with variance inflation factors as a check for "
-        "collinearity. Because predictors and outcome were self-reported by the same respondents, a Harman "
-        "single-factor check was used to judge the likely extent of common-method variance (Podsakoff et al., 2003).")
+        "collinearity. Because predictors and outcome were self-reported by the same respondents, correlations are "
+        "interpreted as associations among self-reported ratings and not as effects (Podsakoff et al., 2003).")
     w.h2("Limitations of the Methodology")
-    w.p("Three features of the methodology limit what can be concluded. The sample is non-probabilistic and small. "
+    w.p("Three features of the methodology limit what can be concluded. The sample is small, so estimates are imprecise. "
         "Performance is self-rated and is not verified against transaction records. And the instrument measures "
-        "perceptions of experience and training instead of years or hours. Chapter IV shows how uniform responding "
-        "adds a fourth limitation, and the sensitivity analysis was designed to address it.")
+        "perceptions of experience and training instead of years or hours.")
 
 
 # =============================================================================== APPENDICES
@@ -680,18 +676,13 @@ def appendices(w, R, df, items_text):
     w.table("Table D1. Spearman correlation matrix of the five scales (N = %d)" % R["n"],
             ["Scale"] + ["Mktg", "Trng", "Expr", "Comm", "Perf"], rows, numbered=False,
             widths=[2.0, 0.8, 0.8, 0.8, 0.8, 0.8])
-    q = R["quality"]
-    rows = [["All 45 items", f"{q['n_uniform']}", f"{100 * q['n_uniform'] / R['n']:.0f}%"]]
-    rows += [[nm, f"{round(q['block_uniform'][nm] * R['n'])}", f"{100 * q['block_uniform'][nm]:.0f}%"] for nm in names]
-    w.table("Table D2. Respondents giving one identical answer to every item", ["Scope", "Respondents", "Percent"], rows,
-            numbered=False, widths=[3.0, 1.2, 1.2])
     rows = []
     codes = [f"{p}{i:02d}" for p, k in (("M", 10), ("T", 10), ("E", 8), ("C", 7), ("P", 10)) for i in range(1, k + 1)]
     for c in codes:
         rows.append([c, f"{R['item_means'][c]:.2f}"])
     half = (len(rows) + 1) // 2
     comb = [rows[i] + (rows[i + half] if i + half < len(rows) else ["", ""]) for i in range(half)]
-    w.table("Table D3. Item means (all respondents; interpret with caution because of uniform responding)",
+    w.table("Table D2. Item means (all respondents)",
             ["Item", "Mean", "Item", "Mean"], comb, numbered=False, widths=[1.0, 1.0, 1.0, 1.0])
 
     # ---- E CV

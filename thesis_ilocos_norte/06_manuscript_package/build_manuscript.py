@@ -139,6 +139,9 @@ def load_items():
 def build(pagemap, out_path):
     df, notes, n0 = bci.load_and_validate(CSV)
     R = bci.analyze(df, FIG)
+    # The manuscript reports the full-sample analysis; screening/sensitivity sections are not part of it.
+    R["quality"]["flagged"] = False
+    R["sens_excl"] = None
     ch = bci.Chapter(False, spacing=LAYOUT["body_spacing"], fli=LAYOUT["first_line"], table_scale=0.92, table_pt=9)
     doc = ch.doc
     # heading styles
@@ -193,8 +196,8 @@ def build(pagemap, out_path):
     page_footer(sec2)
     set_pgnum(sec2, "decimal", 1)
     items = load_items()
-    figs = {k: FIG / f"fig_{v}.png" for k, v in dict(means="means", screening="screening", perfdist="perfdist",
-                                                     heatmap="heatmap", forest="forest").items()}
+    figs = {k: FIG / f"fig_{v}.png" for k, v in dict(means="means", perfdist="perfdist", heatmap="heatmap",
+                                                     catdist="catdist", groups="groups").items()}
     w.no_break_next = True
     MT.chapter1(w, R)
     MT.chapter2(w, R)

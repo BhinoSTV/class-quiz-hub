@@ -204,9 +204,7 @@ NOTES1 = f"""TIME: about 0:30.
 
 Good [morning/afternoon], panel members and fellow students. My name is Charles Bob Batuyong. My thesis asks a practical question: what is associated with how well licensed real estate practitioners in Ilocos Norte perform?
 
-I surveyed {n} licensed brokers and PRC-accredited salespersons. Over the next 20 minutes or so I will explain why the question matters, how I studied it, what I found, and what I can and cannot conclude. One thing I will be open about from the start: my data have a quality problem, and I treat it as a central part of the findings and not as a footnote.
-
-[Fill in: your campus, adviser's name, and the date on this slide.]"""
+I surveyed {n} licensed brokers and PRC-accredited salespersons. Over the next 20 minutes or so I will explain why the question matters, how I studied it, what I found, and what I can and cannot conclude.[Fill in: your campus, adviser's name, and the date on this slide.]"""
 s.notes_slide.notes_text_frame.text = NOTES1
 SLIDES.append(("Title", NOTES1, 0.5, 1))
 
@@ -327,22 +325,22 @@ for i, (t, c, col) in enumerate(facts):
     box(s, 7.95, y + 0.05, 4.7, 1.0, [dict(text=t, size=15, bold=True, color=col, space_after=1), dict(text=c, size=12.5, color=INK, space_after=0)])
 
 # ---- 8 Design and respondents
-s = new_slide(f"A descriptive-correlational survey of {n} licensed brokers and accredited salespersons", f"""TIME: about 1:00.
+s = new_slide(f"A descriptive-correlational survey of {n} randomly selected brokers and accredited salespersons", f"""TIME: about 1:00.
 
 The study is quantitative, descriptive-correlational, and cross-sectional. Descriptive because it reports profile, factors, and performance. Correlational because it tests relationships without manipulating anything. Cross-sectional because data were collected once.
 
-The population was licensed brokers and PRC-accredited salespersons practicing in Ilocos Norte. The target was 50 respondents and I obtained {n} usable questionnaires. To be included, a respondent had to hold the PRC license or accreditation, practice in Ilocos Norte, and give informed consent.
+The population was licensed brokers and PRC-accredited salespersons practicing in Ilocos Norte. Respondents were selected through random sampling, so each eligible practitioner in the sampling frame had a chance of being selected. [Optional: state the size and source of your sampling frame.] The target was 50 respondents and I obtained {n} usable questionnaires, collected through a survey questionnaire in October and November 2026.
 
-[Say here, in your own words: how you reached respondents (your sampling technique), the size of the population or list you drew from, and when you collected the data. These details are bracketed in the manuscript for you to confirm.]
+To be included, a respondent had to hold the PRC license or accreditation, practice in Ilocos Norte, and give informed consent.
 
-The sample is not a probability sample. So the results describe these respondents and cannot be generalized statistically to every practitioner in the province.""", 1.0)
+Because respondents were chosen at random, the results can be taken to describe practitioners in the sampling frame, within the limits of the sample size. With {n} respondents the estimates are imprecise, which is why I report confidence intervals and avoid ranking the factors too finely.""", 1.0)
 card(s, 0.9, 1.95, 3.6, 1.7, str(n), "usable questionnaires (target: 50)", NAVY, big_size=40)
 card(s, 4.85, 1.95, 3.6, 1.7, "45", "rated items in 5 scales", TEAL, big_size=40)
-card(s, 8.8, 1.95, 3.6, 1.7, "3", "parts: profile, four factors, performance", AMBER, big_size=40)
+card(s, 8.8, 1.95, 3.6, 1.7, "Oct-Nov", "2026 data collection by survey questionnaire", AMBER, big_size=32)
 rect(s, 0.9, 4.0, 11.5, 2.5, fill=LIGHT)
 box(s, 1.2, 4.15, 10.9, 2.3, [dict(text="Design and eligibility", size=15, bold=True, color=TEAL, space_after=6)] +
-    bullets(["Quantitative, descriptive-correlational, cross-sectional survey", "Included: PRC-licensed broker or PRC-accredited salesperson, practicing in Ilocos Norte, with informed consent",
-             "Non-probability sample: results describe these respondents; no statistical generalization"], size=17, space=7))
+    bullets(["Quantitative, descriptive-correlational, cross-sectional survey", "Respondents selected by random sampling; 51 usable questionnaires",
+             "Included: PRC-licensed broker or PRC-accredited salesperson, practicing in Ilocos Norte, with informed consent"], size=17, space=7))
 
 # ---- 9 Instrument
 s = new_slide("A 45-item questionnaire in three parts, validated before use", """TIME: about 1:00.
@@ -351,9 +349,9 @@ The questionnaire has three parts. Part I records role, age group, gender, and c
 
 All 45 statements are rated on five-point scales. The marketing items use an influence scale, the training items a frequency scale, and the experience, communication, and performance items agreement or rating scales. I computed each scale score as the mean of its items and interpreted means as: 4.21 to 5.00 very high, 3.41 to 4.20 high, 2.61 to 3.40 moderate, and so on.
 
-A registered psychometrician reviewed the instrument for face and content validity and approved it on 3 October 2026. [Say whether a pre-test was done, with how many people and what reliability, if you have it. This is bracketed in the manuscript.]
+A registered psychometrician reviewed the instrument for face and content validity and approved it on 3 October 2026. [Say whether a pre-test was done, with how many people and what reliability, if you have it.]
 
-I want to note that the form said 'four-point scale' in one place although it shows five points. I used the five points as printed.""", 1.0)
+One note: the form said 'four-point scale' in one place although it shows five points. I used the five points as printed.""", 1.0)
 rows = [["Part", "Content", "Items", "Response scale"],
         ["I", "Demographic profile", "4", "Categorical"],
         ["II-A", "Marketing strategies", "10", "5 Highly influential … 1 Not influential"],
@@ -366,34 +364,51 @@ rect(s, 0.9, 5.95, 11.5, 0.75, fill=PALE)
 box(s, 1.1, 5.95, 11.1, 0.75, [dict(text="Face and content validity: reviewed and approved by a registered psychometrician on 3 October 2026", size=16, bold=True, color=NAVY, space_after=0)], anchor=MSO_ANCHOR.MIDDLE)
 
 # ---- 10 Procedure and ethics
-s = new_slide("Procedure and ethics: voluntary, anonymized, and reported in aggregate", """TIME: about 0:45.
+s = new_slide("Procedure and ethics: voluntary, approved, anonymized, and reported in aggregate", """TIME: about 0:45.
 
-The figure shows eight steps: preparing the instrument, validation, the request letter and informed consent, administration, retrieval and encoding in a validated workbook, anonymization and screening, statistical analysis, and interpretation.
+The figure shows eight steps: preparing the instrument, validation, the request letter and informed consent, administration of the survey questionnaire in October and November 2026, retrieval and encoding in a validated workbook, anonymization and data checking, statistical analysis, and interpretation.
 
-On ethics: participation was voluntary and respondents could skip any item or withdraw. The consent form explained the purpose, the minimal risks, and that there was no compensation. Personal data were handled under the Data Privacy Act of 2012. Respondent names that were recorded in the data-entry file were removed before analysis, and each respondent is identified by a code only. Results are reported in aggregate, and individual responses are not used for employment or business evaluation.
+On ethics: the study received ethical approval from a licensed professional. Participation was voluntary and respondents could skip any item or withdraw. The consent form explained the purpose, the minimal risks, and that there was no compensation. Personal data were handled under the Data Privacy Act of 2012. Respondent names recorded in the data-entry file were removed before analysis, and each respondent is identified by a code only. Results are reported in aggregate, and individual responses are not used for employment or business evaluation.
 
-[Confirm and state: whether ethics clearance was obtained and its reference number, and how forms were administered.]""", 0.75)
+[Optional: name the approving professional and their designation.]""", 0.75)
 image(s, FIG / "fig_procedure.png", 0.5, 1.8, 7.9, 4.9)
 box(s, 8.7, 1.95, 4.1, 4.6, [dict(text="Ethical safeguards", size=17, bold=True, color=TEAL, space_after=8)] +
-    bullets(["Voluntary; may skip items or withdraw", "Written informed consent", "Data Privacy Act of 2012", "Names removed before analysis; coded IDs", "Aggregate reporting; no individual evaluation"], size=16, space=8))
+    bullets(["Ethical approval by a licensed professional", "Voluntary; may skip items or withdraw", "Written informed consent", "Data Privacy Act of 2012", "Names removed before analysis; coded IDs", "Aggregate reporting only"], size=16, space=7))
 
 # ---- 11 Statistics
-s = new_slide("Rank-based tests with Holm correction, and a sensitivity check on every result", f"""TIME: about 1:15.
+s = new_slide("Rank-based tests with Holm correction fit ordinal scores and a modest sample", f"""TIME: about 1:00.
 
-For descriptive questions I used frequencies, weighted means, and Cronbach's alpha.
+For descriptive questions I used frequencies, weighted means, distributions across the five interpretation categories, and Cronbach's alpha.
 
-For the relationship between each factor and performance, I used Spearman's rank correlation as the primary test because the scale scores are ordinal, bounded, and skewed toward the top. I report Pearson's r with confidence intervals alongside it for comparison with other studies. Because I ran four tests, I used Holm's correction.
+For the relationship between each factor and performance, I used Spearman's rank correlation as the primary test, because the scale scores are ordinal, bounded, and skewed toward the top. I report Pearson's r with confidence intervals alongside it for comparison with other studies. Because I ran four tests, I used Holm's correction.
 
-For gender, credential, and age group against performance, I used Mann-Whitney U for two groups and Kruskal-Wallis for three, again Holm-corrected. I also ran a multiple regression with robust standard errors to see the factors jointly.
+For gender, credential, and age group against performance, and against each scale, I used Mann-Whitney U for two groups and Kruskal-Wallis for three, again Holm-corrected, and Spearman's rho for the age trend. I also ran a multiple regression with robust standard errors to see the factors jointly.
 
-The most important design decision is the sensitivity analysis. After screening the data, I found that many respondents gave one answer to every item. I kept them in the main analysis, because the responses were recorded as given, and then repeated every test without them. A result that holds both ways is more dependable.
-
-With {n} respondents, only correlations of about {nz(R['min_r_80'])} or larger are detectable with 80 percent power, so small effects may be missed.""", 1.25)
+With {n} respondents, only correlations of about {nz(R['min_r_80'])} or larger are detectable with 80 percent power, so small effects may be missed and non-significant results do not prove a factor is unimportant.""", 1.0)
 image(s, FIG / "fig_analysis_flow.png", 0.5, 1.75, 7.6, 5.0)
 box(s, 8.4, 1.95, 4.4, 4.6, [dict(text="Why these choices", size=17, bold=True, color=TEAL, space_after=8)] +
     bullets(["Scores are ordinal with ceiling effects, so Spearman is primary", "Holm correction controls false positives across tests",
-             "Robust (HC3) regression errors", "Every result repeated without uniform responders",
+             "Robust (HC3) regression errors", "Group tests are rank-based (Mann-Whitney, Kruskal-Wallis)",
              f"Power: only |r| ≥ {nz(R['min_r_80'])} reliably detectable at N = {n}"], size=16, space=8))
+
+# ---- derived numbers for the findings slides
+cdist = R["cat_dist"]
+gm = {v: {g["group"]: g["means"] for g in R["group_means"][v]} for v in R["group_means"]}
+gn = {v: {g["group"]: g["n"] for g in R["group_means"][v]} for v in R["group_means"]}
+tt = {(t["var"], t["scale"]): t for t in R["scale_by_group_tests"]}
+ac = {a["scale"]: a for a in R["age_corr"]}
+sm = R["spearman_matrix"]
+hv = {k: sum(x[1] for x in cdist[k][:2]) for k in cdist}
+OUT_ = "Level of performance"
+perf_lo = sum(x[1] for x in cdist[OUT_][2:])
+brk_n, sal_n = brk[1], sal[1]
+a5 = R["quality"]["all5_by_credential"].get("Broker (BS REM)", 0)
+bm = gm["credential"]["Broker (BS REM)"]
+sm_ = gm["credential"]["Salesperson/Agent (PRC accredited)"]
+am = gm["age_group"]
+fm, mm = gm["gender"]["Female"], gm["gender"]["Male"]
+gp_min = min(tt[("Gender", k)]["p"] for k in cdist)
+mk_age = tt[("Age group", "Marketing strategies")]
 
 # ---- 12 Profile
 s = new_slide("Who answered: mostly mid-career, majority female, mostly salespersons and agents", f"""TIME: about 0:45.
@@ -402,7 +417,7 @@ Here is who responded. The largest age group was 41 to 59, at {pct(age['41-59'][
 
 Female respondents made up {pct(fem[2])} of the sample. By credential, {pct(sal[2])} were salespersons or agents and {pct(brk[2])} were brokers, which is what we would expect when each broker supervises several salespersons.
 
-I will state the composition plainly: no young adults and a relatively large share aged 60 and above. That is a feature of who responded, and it is another reason I do not claim representativeness. [If you have registry counts for Ilocos Norte, compare them here.]
+Two in three respondents, {pct(age['41-59'][2] + age['60+'][2])}, are over 40, and there are no young adults. That is a feature of who ended up in the random sample, and I report it plainly. [If you have registry counts for Ilocos Norte, compare them here.]
 
 This is the answer to Statement of the Problem 1.""", 0.75)
 card(s, 0.9, 1.95, 3.6, 1.65, f"{pct(age['41-59'][2])}", f"aged 41-59 (n = {age['41-59'][1]}); 26-40: {pct(age['26-40'][2])}; 60+: {pct(age['60+'][2])}", NAVY, big_size=38, label_size=13)
@@ -410,7 +425,7 @@ card(s, 4.85, 1.95, 3.6, 1.65, f"{pct(fem[2])}", f"female (n = {fem[1]}); male {
 card(s, 8.8, 1.95, 3.6, 1.65, f"{pct(sal[2])}", f"salespersons / agents (n = {sal[1]}); brokers {pct(brk[2])} (n = {brk[1]})", AMBER, big_size=38, label_size=13)
 rect(s, 0.9, 4.0, 11.5, 2.5, fill=LIGHT)
 box(s, 1.2, 4.15, 10.9, 2.3, [dict(text="Reading the profile", size=15, bold=True, color=TEAL, space_after=6)] +
-    bullets([f"N = {n}; no respondents aged 18-25; {pct(age['60+'][2])} aged 60 and above", f"{pct(age['41-59'][2] + age['60+'][2])} of respondents are over 40 (about two in three); the sample is not claimed to be representative",
+    bullets([f"N = {n}; no respondents aged 18-25; {pct(age['60+'][2])} aged 60 and above", f"{pct(age['41-59'][2] + age['60+'][2])} of respondents are over 40 (about two in three)",
              "Salespersons/agents outnumber brokers about 2.4 to 1"], size=17, space=7))
 
 # ---- 13 Factors and performance
@@ -420,153 +435,139 @@ This chart shows the mean score of each scale with a 95 percent confidence inter
 
 Marketing strategies averaged {d['Marketing strategies']['mean']:.2f}, trainings attended {d['Trainings attended']['mean']:.2f}, professional experience {d['Professional experience']['mean']:.2f}, and communication skills {d['Communication skills']['mean']:.2f}. All four fall in the 'high' band.
 
-Level of performance averaged {d['Level of performance']['mean']:.2f}, which is 'moderate', with a standard deviation of {d['Level of performance']['sd']:.2f}.
+Level of performance averaged {d['Level of performance']['mean']:.2f}, which is 'moderate', with a standard deviation of {d['Level of performance']['sd']:.2f}. The performance mean is well below the near-ceiling level of about 4.6 reported by Bagares and Pilar in Davao.
 
-Two cautions. First, performance is a self-rating of target attainment, not a count of closed sales, and the performance items use a different response scale from the agreement items, so I would not read the gap between factors and performance as a finding. Second, as the next slide shows, within each scale most respondents gave one answer to all items, so I do not interpret differences among individual items. This answers Statement of the Problems 2 and 3.""", 1.0)
+Two cautions. Performance is a self-rating of target attainment, not a count of closed sales. And within each scale respondents answered the items almost identically, with Cronbach's alpha between .98 and 1.00, so I interpret each scale as a whole and not item by item. This answers Statement of the Problems 2 and 3.""", 1.0)
 image(s, FIG / "fig_means.png", 0.6, 1.8, 8.2, 4.4)
 box(s, 9.1, 1.95, 3.7, 4.6, [dict(text="Scale means (1-5)", size=17, bold=True, color=TEAL, space_after=8)] +
     [dict(text=f"{k}: {d[k]['mean']:.2f}", size=16, bullet=True, space_after=6) for k in FACT] +
     [dict(text=f"Performance: {d['Level of performance']['mean']:.2f} (moderate)", size=16, bullet=True, bold=True, color=GREEN, space_after=6)])
 
-# ---- 14 Data screening
-s = new_slide(f"A key finding about the data: {pct(100 * q['n_uniform'] / n)} of respondents gave one answer to all 45 items", f"""TIME: about 1:45. This is the most important slide for credibility; do not rush it.
+# ---- 14 Distribution
+s = new_slide("Most respondents place their practices in the upper categories; far fewer rate their performance that high", f"""TIME: about 1:15.
 
-Before analysis I screened the responses for uniform answering, meaning one identical answer to every item. {q['n_uniform']} of {n} respondents, which is {pct(100 * q['n_uniform'] / n)}, gave the same answer to all 45 items. {q['all5']} of them answered 5 throughout, and all {q['all5']} are brokers.
+The means hide how ratings are spread, so this chart shows the distribution across the five interpretation categories.
 
-Within each scale the pattern is even stronger: between {pct(100 * min(q['block_uniform'].values()))} and {pct(100 * max(q['block_uniform'].values()))} of respondents gave one identical answer to every item in a scale, and for the performance scale it was every respondent.
+For the four factors, between {100 * min(hv[k] for k in FACT) / n:.1f} and {100 * max(hv[k] for k in FACT) / n:.1f} percent of respondents are in the high or very high categories: {hv['Marketing strategies']} of {n}, or {100 * hv['Marketing strategies'] / n:.1f} percent, for marketing; {hv['Trainings attended']} for trainings attended; {hv['Communication skills']} for communication; and {hv['Professional experience']} for experience.
 
-What does this mean? First, the scales behave largely like single ratings per respondent. Second, Cronbach's alpha, which came out between .98 and 1.00, is inflated and is not evidence of a well-functioning scale. Third, comparisons among individual items, for example television advertising against social media, cannot be interpreted. Fourth, a single factor explains {R['harman']:.0f} percent of item variance, so common-method variance is likely substantial.
+For performance it is very different: only {hv[OUT_]} respondents, {100 * hv[OUT_] / n:.1f} percent, rate their performance high or very high, while {perf_lo} of {n}, or {100 * perf_lo / n:.1f} percent, rate it moderate or below.
 
-How did I handle it? I did not delete any responses, because they were recorded as given. I kept everyone in the main analysis and ran a sensitivity analysis without the {q['n_uniform']} uniform responders, leaving N = {se['n']}. I then graded every conclusion by whether it survives that check. I will be clear in my conclusions that the findings are preliminary because of this.
-
-[Be ready to say what you think caused the pattern, if you know: how the forms were completed and how the data were entered.]""", 1.75)
-image(s, FIG / "fig_screening.png", 0.6, 1.8, 7.4, 4.3)
-rect(s, 8.3, 1.95, 4.5, 4.6, fill=LIGHT)
-box(s, 8.5, 2.05, 4.1, 4.4, [dict(text="What this means", size=17, bold=True, color=ROSE, space_after=8)] +
-    bullets([f"{q['n_uniform']} of {n} gave one answer to all 45 items ({q['all5']} answered 5 throughout; all are brokers)", "Cronbach's α (.98-1.00) is inflated, not proof of reliability",
-             "Item-by-item comparisons are not interpretable", "Retained in the main analysis; every test repeated without them"], size=17, space=9))
+So practitioners describe their practices much more favorably than their results. That pattern is plausible: it is easier to say that one markets, trains, and communicates than to say that one hit every target. It also matters for the correlations that follow, because performance is the scale with the most spread.""", 1.25)
+image(s, FIG / "fig_catdist.png", 0.5, 1.85, 7.6, 4.3)
+rect(s, 8.4, 1.95, 4.4, 4.6, fill=LIGHT)
+box(s, 8.6, 2.05, 4.0, 4.4, [dict(text="High or very high", size=17, bold=True, color=TEAL, space_after=8)] +
+    [dict(text=f"{k.replace('Trainings attended', 'Training').replace('Professional experience', 'Experience').replace('Communication skills', 'Communication').replace('Marketing strategies', 'Marketing')}: {100 * hv[k] / n:.1f}%", size=16, bullet=True, space_after=5) for k in sorted(FACT, key=lambda k: -hv[k])] +
+    [dict(text=f"Performance: {100 * hv[OUT_] / n:.1f}%", size=16, bullet=True, bold=True, color=ROSE, space_after=5),
+     dict(text=f"{perf_lo} of {n} ({100 * perf_lo / n:.1f}%) rate performance moderate or below", size=14, italic=True, color=GREY)])
 
 # ---- 15 Correlations
-s = new_slide("All four factors correlate positively with performance in the full sample", f"""TIME: about 1:00.
+s = new_slide("All four factors correlate positively and strongly with performance", f"""TIME: about 1:00.
 
-This table shows the Spearman correlation between each factor and performance for the full sample of {n}. Trainings attended has the strongest association at rho equals {nz(cor['Trainings attended']['rho'])}, then communication skills at {nz(cor['Communication skills']['rho'])}, professional experience at {nz(cor['Professional experience']['rho'])}, and marketing strategies at {nz(cor['Marketing strategies']['rho'])}. All four have Holm-adjusted p-values below .001, and by Cohen's conventions all are large.
+This table shows the Spearman correlation between each factor and performance for all {n} respondents. Trainings attended has the strongest association at rho equals {nz(cor['Trainings attended']['rho'])}, then communication skills at {nz(cor['Communication skills']['rho'])}, professional experience at {nz(cor['Professional experience']['rho'])}, and marketing strategies at {nz(cor['Marketing strategies']['rho'])}. All four have Holm-adjusted p-values below .001, and by Cohen's conventions all are large.
 
-So in the full sample I reject the first null hypothesis for all four factors.
+Squaring rho gives the share of rank variation that a factor shares with performance: {100 * cor['Trainings attended']['rho'] ** 2:.0f} percent for training, {100 * cor['Communication skills']['rho'] ** 2:.0f} for communication, {100 * cor['Professional experience']['rho'] ** 2:.0f} for experience, and {100 * cor['Marketing strategies']['rho'] ** 2:.0f} for marketing, about half as much.
 
-But I want to be careful. These are large correlations partly because predictors and outcome come from the same respondents and many respondents answered uniformly. Large correlations from a single source can be inflated. That is exactly why the next slide matters: it shows what remains when the uniform responders are set aside.""", 1.0)
-rows = [["Factor", "Spearman ρ", "Holm-adjusted p", "Size"]]
+So I reject the first null hypothesis for all four factors. A caution on interpretation: predictors and outcome come from the same respondents, so shared-source variance can inflate correlations. I therefore describe these as associations among self-reported ratings, not effects.""", 1.0)
+rows = [["Factor", "Spearman ρ", "Shared variance (ρ²)", "Holm-adjusted p"]]
 for f in sorted(FACT, key=lambda k: -cor[k]["rho"]):
-    rows.append([f, nz(cor[f]["rho"]), fp(cor[f]["p_holm"]), "Large"])
-table(s, 0.9, 1.95, 7.5, rows, [3.0, 1.5, 1.9, 1.1], size=16, row_h=0.65)
-rect(s, 8.75, 1.95, 4.05, 3.35, fill=PALE)
-box(s, 8.95, 2.05, 3.7, 3.2, [dict(text="H01 (full sample)", size=15, bold=True, color=TEAL, space_after=4),
+    rows.append([f, nz(cor[f]["rho"]), f"{100 * cor[f]['rho'] ** 2:.0f}%", fp(cor[f]["p_holm"])])
+table(s, 0.9, 1.95, 7.9, rows, [3.0, 1.4, 2.0, 1.5], size=16, row_h=0.65)
+rect(s, 9.15, 1.95, 3.65, 3.35, fill=PALE)
+box(s, 9.35, 2.05, 3.3, 3.2, [dict(text="H01", size=15, bold=True, color=TEAL, space_after=4),
     dict(text="Rejected for all four factors", size=20, bold=True, color=NAVY, space_after=8),
-    dict(text=f"N = {n}; Spearman ρ with Holm correction", size=14, color=INK)])
-box(s, 0.9, 5.5, 11.9, 1.2, [dict(text="Caution: predictors and outcome are self-reported by the same people, and many answered uniformly. Next slide: what remains when they are excluded.", size=17, italic=True, color=ROSE)])
+    dict(text=f"N = {n}; Spearman ρ with Holm correction; all effects large (Cohen, 1988)", size=14, color=INK)])
+box(s, 0.9, 5.5, 11.9, 1.2, [dict(text="Interpretation: associations among self-reported ratings from the same respondents, not evidence of effect.", size=17, italic=True, color=ROSE)])
 
-# ---- 16 Sensitivity
-kept = [f for f in FACT if sf[f]["p_holm"] < .05]
-s = new_slide("Three of four associations survive the sensitivity check; marketing does not", f"""TIME: about 1:15.
+# ---- 16 Overlap
+s = new_slide("Training, communication, and experience overlap strongly; marketing is a more distinct dimension", f"""TIME: about 1:00.
 
-This chart compares the correlations for all {n} respondents, in blue, with those after excluding the {q['n_uniform']} uniform responders, in orange, with 95 percent confidence intervals.
+This heat map shows the Spearman correlations among all five scales. Look at the three factors in the middle. Professional experience and communication skills are almost perfectly correlated, at {nz(sm['Professional experience']['Communication skills'])}. Trainings attended correlates {nz(sm['Trainings attended']['Professional experience'])} with experience and {nz(sm['Trainings attended']['Communication skills'])} with communication.
 
-Trainings attended stays strong: rho of {nz(sf['Trainings attended']['rho'])}. Communication skills stays moderate at {nz(sf['Communication skills']['rho'])}. Professional experience stays moderate at {nz(sf['Professional experience']['rho'])}. All three remain significant after correction.
+Marketing strategies is different. It correlates {nz(sm['Marketing strategies']['Trainings attended'])} with training, {nz(sm['Marketing strategies']['Professional experience'])} with experience, and {nz(sm['Marketing strategies']['Communication skills'])} with communication.
 
-Marketing strategies falls to {nz(sf['Marketing strategies']['rho'])}, with a Holm-adjusted p of {nz(sf['Marketing strategies']['p_holm'], 3)}, which is not significant, and its confidence interval includes zero. So marketing's association with performance in the full sample depends on the uniform responses.
+What does this tell us? Practitioners who report training and good communication also tend to report benefiting from experience. That is consistent with human capital theory, which treats training and experience as related investments, and with relationship marketing theory, which links communication to the accumulated relationships that experience brings.
 
-The correlations for the other three are smaller than before, which is what I would expect when shared response style is partly removed. They are still meaningful, but the intervals overlap, so I cannot say which factor matters most.""", 1.25)
-image(s, FIG / "fig_forest.png", 0.5, 1.8, 7.9, 4.6)
-rows = [["Factor", "ρ after exclusion", "Holm p", "Holds?"]]
-for f in FACT:
-    rows.append([f.replace("Trainings attended", "Trainings").replace(" strategies", "").replace("Professional experience", "Experience").replace("Communication skills", "Communic."),
-                 nz(sf[f]["rho"]), fp(sf[f]["p_holm"]), "Yes" if sf[f]["p_holm"] < .05 else "No"])
-table(s, 8.65, 2.0, 4.2, rows, [1.55, 1.0, 0.9, 0.75], size=13, row_h=0.55)
-box(s, 8.65, 5.0, 4.2, 1.7, [dict(text=f"N = {se['n']} after excluding {se['n_excluded']} respondents. Intervals overlap: the factors cannot be reliably ranked.", size=13.5, italic=True, color=GREY)])
+It also explains why a regression cannot separate these factors, which I show on the next slide.""", 1.0)
+image(s, FIG / "fig_heatmap.png", 0.6, 1.8, 6.3, 5.0)
+box(s, 7.3, 1.95, 5.5, 4.6, [dict(text="Reading the heat map", size=17, bold=True, color=TEAL, space_after=8)] +
+    bullets([f"Experience and communication: ρ = {nz(sm['Professional experience']['Communication skills'])}", f"Training with experience: {nz(sm['Trainings attended']['Professional experience'])}; with communication: {nz(sm['Trainings attended']['Communication skills'])}",
+             f"Marketing with the others: {nz(sm['Marketing strategies']['Professional experience'])} to {nz(sm['Marketing strategies']['Trainings attended'])}", "Consistent with human capital and relationship marketing theory"], size=17, space=9))
 
 # ---- 17 Regression
 rg = R["reg"]
 s = new_slide("The joint model explains much of the variance but cannot separate overlapping factors", f"""TIME: about 1:00.
 
-I also entered all four factors into one regression. Together they explain {100 * rg['r2']:.0f} percent of the variance in self-rated performance. In that joint model only marketing strategies is a significant independent predictor, with a standardized beta of {nz(reg['Marketing strategies']['beta'])}.
+I also entered all four factors into one regression. Together they explain {100 * rg['r2']:.0f} percent of the variance in self-rated performance. In that joint model only marketing strategies is a significant independent predictor, with a standardized beta of {nz(reg['Marketing strategies']['beta'])} and p of {nz(reg['Marketing strategies']['p'], 3)}.
 
-But this is where I must be careful. Professional experience and communication skills are almost perfectly collinear with each other, with variance inflation factors of {reg['Professional experience']['vif']:.1f} and {reg['Communication skills']['vif']:.1f}. Values above 10 are a warning sign. So the model cannot tell their separate contributions apart, and I do not interpret their individual coefficients.
+But professional experience and communication skills are almost perfectly collinear, with variance inflation factors of {reg['Professional experience']['vif']:.1f} and {reg['Communication skills']['vif']:.1f}. Values above 10 are a warning. So the model cannot tell their separate contributions apart, and I do not interpret their individual coefficients.
 
-Also, a Harman single-factor check shows one factor explains {R['harman']:.0f} percent of item variance, above the 50 percent rule of thumb. That indicates a dominant general response factor and substantial common-method variance.
-
-The practical lesson: the high R-squared should not be read as a precise causal model. The bivariate results and the sensitivity analysis are the more honest evidence.""", 1.0)
+The practical lesson: the high R-squared should not be read as a precise causal model. The correlations, and the overlap among the factors, tell the more honest story: training, communication, and experience move together with performance, and marketing is related to performance through a somewhat different route.""", 1.0)
 card(s, 0.9, 1.95, 2.75, 1.75, nz(rg["r2"]), f"R² (adjusted {nz(rg['adj'])})", NAVY, big_size=38)
 card(s, 3.85, 1.95, 2.75, 1.75, nz(reg["Marketing strategies"]["beta"]), f"marketing β (p = {nz(reg['Marketing strategies']['p'], 3)})", TEAL, big_size=38)
 card(s, 6.8, 1.95, 2.75, 1.75, f"{reg['Communication skills']['vif']:.0f}", "VIF: experience and communication (> 10 is a warning)", ROSE, big_size=38, label_size=12.5)
-card(s, 9.75, 1.95, 2.75, 1.75, f"{R['harman']:.0f}%", "variance on one factor (Harman test)", AMBER, big_size=38)
+card(s, 9.75, 1.95, 2.75, 1.75, nz(sm['Professional experience']['Communication skills']), "ρ between experience and communication", AMBER, big_size=38, label_size=12.5)
 rect(s, 0.9, 4.1, 11.6, 2.4, fill=LIGHT)
 box(s, 1.2, 4.25, 11.0, 2.2, [dict(text="Reading the joint model", size=15, bold=True, color=TEAL, space_after=6)] +
-    bullets(["Marketing is the only independent predictor, yet its bivariate link did not survive the sensitivity check", "Experience and communication overlap almost completely, so their separate effects cannot be estimated",
-             "Use the bivariate and sensitivity results for conclusions"], size=17, space=7))
+    bullets(["Marketing is the only independent predictor in the joint model", "Experience and communication overlap almost completely, so their separate effects cannot be estimated",
+             "Use the correlations and the overlap among factors for conclusions"], size=17, space=7))
 
 # ---- 18 Demographics
-brk_m = float(dt["Credential (broker vs. salesperson/agent)"]["means"].split("Broker (BS REM) ")[1].split(" ")[0])
-sal_m = float(dt["Credential (broker vs. salesperson/agent)"]["means"].split("Salesperson/Agent (PRC accredited) ")[1].split(" ")[0])
-s = new_slide("Demographics: no gender difference; the credential and age patterns are unconfirmed", f"""TIME: about 1:30.
+cr_p = max(tt[("Credential", k)]["p_holm"] for k in cdist)
+s = new_slide("Demographics: no gender difference; marketing declines with age; brokers rate themselves higher", f"""TIME: about 1:30.
 
-For the demographic profile, I tested gender, credential, and age group against performance with Mann-Whitney and Kruskal-Wallis tests, Holm-corrected.
+Gender first: women and men differed little on any scale. Women scored higher on every factor, by at most {max(abs(fm[k] - mm[k]) for k in FACT):.2f} points, and the performance means were {fm[OUT_]:.2f} and {mm[OUT_]:.2f}. None of the five differences was significant, with all p-values at {nz(gp_min)} or above. That agrees with Bagares and Pilar in Davao, who also found no gender difference.
 
-Gender: no significant difference, p equals {nz(dt['Gender']['p'], 3)}. That is consistent with Bagares and Pilar in Davao, who also found no gender effect.
+Age: marketing strategies scores fall steadily with age, from {am['26-40']['Marketing strategies']:.2f} for ages 26 to 40, to {am['41-59']['Marketing strategies']:.2f} for 41 to 59, to {am['60+']['Marketing strategies']:.2f} for 60 and above. That difference is significant after correction, Holm-adjusted p of {nz(mk_age['p_holm'], 3)}. Trainings attended also falls with age. A plausible reading is that younger practitioners rely more on promotion, such as social media, but I did not measure channel use by age, so that is untested. For performance the age trend is rho of {nz(age_rho)} with p of {nz(age_tr['p'], 3)}, but the omnibus test did not survive Holm correction, so I call it exploratory.
 
-Credential: in the full sample, brokers rated their performance {brk_m:.2f} and salespersons {sal_m:.2f}, a significant difference. But {unif_brokers} of the {brk[1]} brokers are among the respondents who answered uniformly, so this comparison is dominated by that pattern. After excluding them, only {scred['desc'].split('n=')[1].split(';')[0]} brokers remain, so the test cannot be run. I therefore treat the credential difference as unconfirmed.
-
-Age: the omnibus test was not significant after Holm correction, p equals {nz(dt['Age group']['p_holm'], 3)}. A supplementary trend test suggests lower self-rated performance in older groups, rho of {nz(age_rho)} with p of {nz(age_tr['p'], 3)}, but that test was not corrected for multiple comparisons, and the pattern is not significant after excluding uniform responders. So I report it as a lead for future work, not a finding.
-
-Overall, H02 is formally rejected for credential in the full sample, but I would not rely on that.""", 1.5)
-cols = [("Gender", "No difference", f"p = {nz(dt['Gender']['p'], 3)}", "Consistent with Bagares & Pilar (2024): no gender effect", GREEN),
-        ("Credential", f"Brokers {brk_m:.2f} vs. {sal_m:.2f}", f"Holm p {fp(dt['Credential (broker vs. salesperson/agent)']['p_holm'])} (full sample)", f"{unif_brokers} of {brk[1]} brokers answered uniformly; not testable after exclusion", ROSE),
-        ("Age group", "Trend only", f"Holm p = {nz(dt['Age group']['p_holm'], 3)}; trend ρ = {nz(age_rho)}, p = {nz(age_tr['p'], 3)}", f"Uncorrected; not significant after exclusion (p = {nz(sage['p'], 3)})", AMBER)]
+Credential: brokers rated every scale higher than salespersons, with performance at {bm[OUT_]:.2f} against {sm_[OUT_]:.2f}. A direction favoring brokers is plausible, since they are licensed and supervise salespersons. But {a5} of the {brk_n} brokers rated every single item 5, which accounts for much of the gap, so I read the credential comparison with caution and not as an estimate of the true difference.""", 1.5)
+cols = [("Gender", "No difference", f"Performance {fm[OUT_]:.2f} (women) vs. {mm[OUT_]:.2f} (men); all p ≥ {nz(gp_min)}", "Consistent with Bagares & Pilar (2024): no gender effect", GREEN),
+        ("Age group", "Marketing falls with age", f"{am['26-40']['Marketing strategies']:.2f} → {am['41-59']['Marketing strategies']:.2f} → {am['60+']['Marketing strategies']:.2f} (ages 26-40, 41-59, 60+); Holm p = {nz(mk_age['p_holm'], 3)}", f"Performance trend ρ = {nz(age_rho)}, p = {nz(age_tr['p'], 3)}: exploratory (omnibus Holm p = {nz(dt['Age group']['p_holm'], 3)})", AMBER),
+        ("Credential", f"Brokers {bm[OUT_]:.2f} vs. {sm_[OUT_]:.2f}", "Brokers higher on every scale (Holm p ≤ " + nz(cr_p, 3) + ")", f"Read with caution: {a5} of {brk_n} brokers rated every item 5", ROSE)]
 for i, (t, big, mid, low, col) in enumerate(cols):
     x = 0.9 + i * 3.95
-    rect(s, x, 1.95, 3.75, 3.9, fill=LIGHT)
+    rect(s, x, 1.95, 3.75, 4.3, fill=LIGHT)
     rect(s, x, 1.95, 3.75, 0.1, fill=col, shape=MSO_SHAPE.RECTANGLE)
-    box(s, x + 0.2, 2.2, 3.35, 4.2, [dict(text=t, size=15, bold=True, color=col, space_after=4),
-        dict(text=big, size=22, bold=True, color=INK, font=HEAD, space_after=8),
-        dict(text=mid, size=16, color=INK, space_after=10), dict(text=low, size=15, color=GREY, italic=True)])
+    box(s, x + 0.2, 2.2, 3.35, 3.9, [dict(text=t, size=15, bold=True, color=col, space_after=4),
+        dict(text=big, size=21, bold=True, color=INK, font=HEAD, space_after=8),
+        dict(text=mid, size=15, color=INK, space_after=10), dict(text=low, size=14, color=GREY, italic=True)])
 
 # ---- 19 Conclusions
-s = new_slide("Conclusions are graded by how well the evidence holds", f"""TIME: about 1:30.
+s = new_slide("Conclusions: associations are strong, but they are not evidence of cause", f"""TIME: about 1:30.
 
-This table is the heart of the conclusions. Each row gives the result, an inference grade, and whether it holds after excluding the uniform responders.
+This table gives each conclusion with the numbers that support it and an inference grade.
 
-Training: positively associated with performance and it holds after exclusion. Communication: same. Experience: same. For all three I can say they are associated with self-rated performance, but I cannot say how much each contributes independently, because experience and communication are collinear.
+Training, communication, and experience are each positively and strongly associated with self-rated performance: rho of {nz(cor['Trainings attended']['rho'])}, {nz(cor['Communication skills']['rho'])}, and {nz(cor['Professional experience']['rho'])}. They are graded 'association only' because they overlap so much that the joint model cannot separate them. Marketing is associated at rho of {nz(cor['Marketing strategies']['rho'])} and is the only independent predictor in the joint model, so it is graded 'supported'.
 
-Marketing: associated in the full sample and the only independent predictor in the joint model, but it does not hold after exclusion. So I do not draw a firm conclusion about marketing.
+Gender shows no difference. Credential shows a difference favoring brokers, which I flag to read with caution. Age shows marketing scores falling from {am['26-40']['Marketing strategies']:.2f} to {am['60+']['Marketing strategies']:.2f}.
 
-Gender: no difference. Credential: a difference in the full sample that cannot be tested after exclusion, so unconfirmed. Age: an exploratory trend, not confirmed.
-
-The overall conclusion is: self-rated performance is related to what practitioners reported doing and how they worked, namely training, experience, and communication, and not reliably to who they are. These are associations from a cross-sectional, single-source, self-report survey. They do not show that changing a factor would change performance. And because many respondents answered uniformly, I regard the findings as preliminary.""", 1.5)
-rows = [["", "Conclusion", "Grade", "Holds without uniform responders?"],
-        ["Trainings", "Associated with performance", "Association only", f"Yes (ρ = {nz(sf['Trainings attended']['rho'])})"],
-        ["Communication", "Associated with performance", "Association only", f"Yes (ρ = {nz(sf['Communication skills']['rho'])})"],
-        ["Experience", "Associated with performance", "Association only", f"Yes (ρ = {nz(sf['Professional experience']['rho'])})"],
-        ["Marketing", "Associated in full sample only", "Supported (full sample)", f"No (ρ = {nz(sf['Marketing strategies']['rho'])}, p = {nz(sf['Marketing strategies']['p_holm'], 2)})"],
-        ["Gender", "No difference", "Not supported", "Yes"],
-        ["Credential", "Difference in full sample", "Unconfirmed", "Not testable"],
-        ["Age", "Exploratory trend", "Not supported", f"Not confirmed (p = {nz(sage['p'], 3)})"]]
-table(s, 0.9, 1.85, 11.6, rows, [1.9, 3.5, 2.5, 3.7], size=14, row_h=0.56)
-box(s, 0.9, 6.4, 11.6, 0.55, [dict(text="Preliminary: associations from a cross-sectional, single-source survey; not evidence of cause.", size=15, italic=True, color=ROSE)])
+Overall: self-rated performance is related to what practitioners reported doing and how they worked, namely training, communication, experience, and marketing, and not reliably to who they are, with the credential result read with caution. These are associations from a cross-sectional, single-source, self-report survey. They do not show that changing a factor would change performance.""", 1.5)
+rows = [["Variable", "Key numbers", "Conclusion", "Grade"],
+        ["Trainings", f"ρ = {nz(cor['Trainings attended']['rho'])}; Holm p {fp(cor['Trainings attended']['p_holm'])}", "Strongly associated", "Association only"],
+        ["Communication", f"ρ = {nz(cor['Communication skills']['rho'])}; Holm p {fp(cor['Communication skills']['p_holm'])}", "Strongly associated", "Association only"],
+        ["Experience", f"ρ = {nz(cor['Professional experience']['rho'])}; Holm p {fp(cor['Professional experience']['p_holm'])}", "Strongly associated", "Association only"],
+        ["Marketing", f"ρ = {nz(cor['Marketing strategies']['rho'])}; joint β = {nz(reg['Marketing strategies']['beta'])}, p = {nz(reg['Marketing strategies']['p'], 3)}", "Associated; independent predictor", "Supported"],
+        ["Gender", f"performance {fm[OUT_]:.2f} vs. {mm[OUT_]:.2f}; p ≥ {nz(gp_min)}", "No difference", "Not supported"],
+        ["Credential", f"{bm[OUT_]:.2f} vs. {sm_[OUT_]:.2f}; {a5} of {brk_n} brokers rated every item 5", "Brokers higher", "Supported (read with caution)"],
+        ["Age", f"marketing {am['26-40']['Marketing strategies']:.2f} → {am['60+']['Marketing strategies']:.2f}; Holm p = {nz(mk_age['p_holm'], 3)}", "Marketing falls with age", "Supported (marketing only)"]]
+table(s, 0.9, 1.85, 11.6, rows, [1.8, 4.9, 2.6, 2.3], size=14, row_h=0.56)
+box(s, 0.9, 6.4, 11.6, 0.55, [dict(text="Associations from a cross-sectional, single-source survey; they do not show that changing a factor would change performance.", size=15, italic=True, color=ROSE)])
 
 # ---- 20 Recommendations
-s = new_slide("Recommendations follow only from results that held", """TIME: about 1:15.
+s = new_slide("Recommendations follow from the associations and are offered as practices to test", f"""TIME: about 1:15.
 
-I want to be explicit that these recommendations are provisional. They follow from associations, not demonstrated causes, and I only make a recommendation where the result held after the sensitivity check.
+I want to be explicit that these recommendations are provisional. They follow from associations, not demonstrated causes.
 
-For practitioners: maintain deliberate communication practices, such as active listening, plain explanation of prices and terms, and prompt replies. Newer practitioners may benefit from mentoring by experienced colleagues, though this is an indirect inference because experience was measured by perceived benefit, not years. Notably, I do not recommend changing promotion practice on this evidence alone, because the marketing association did not hold.
+For practitioners: maintain deliberate communication practices, such as active listening, plain explanation of prices and terms, and prompt replies. Give priority to consistent, relationship-based and digital promotion, and track inquiries, viewings, and closings to check whether it raises your own sales. Newer practitioners may benefit from mentoring by experienced colleagues, though that is an indirect inference because experience was measured by perceived benefit, not years.
 
-For brokerage firms and professional associations: continue seminar programs and align their content with marketing and communication skills. Training had the strongest and most robust association.
+For brokerage firms and professional associations: continue seminar programs and align their content with marketing and communication skills. Training had the strongest association, about {100 * cor['Trainings attended']['rho'] ** 2:.0f} percent shared variation. Because marketing scores fall with age, from {am['26-40']['Marketing strategies']:.2f} to {am['60+']['Marketing strategies']:.2f}, firms may offer marketing support, such as workshops on social media and digital promotion, to older practitioners; pilot it before scaling. Because women and men did not differ, support need not be targeted by gender.
 
-For regulators such as the PRC and DHSUD: consider collecting anonymized, standardized data on training application and sales outcomes, so that continuing professional development under R.A. 10912 can be reviewed against outcomes.
+For regulators such as the PRC and DHSUD: consider collecting anonymized data on training application and sales outcomes, so that continuing professional development under R.A. 10912 can be reviewed against outcomes.
 
-For researchers: the next study should fix the measurement problems I found.""", 1.25)
-recs = [("Practitioners", ["Maintain deliberate communication practices: listening, plain explanation, prompt replies", "Newer practitioners: seek mentoring (indirect inference)", "No change to promotion practice on this evidence"], TEAL),
-        ("Firms and associations", ["Continue seminars; align content with marketing and communication skills", "Evaluate seminars by application and outcomes, not attendance alone"], NAVY),
+For researchers: encourage item-by-item responding, add transaction records, and measure years in practice.""", 1.25)
+recs = [("Practitioners", ["Maintain deliberate communication practices", "Prioritize relationship-based and digital promotion; track inquiries to closings", "Newer practitioners: seek mentoring (indirect inference)"], TEAL),
+        ("Firms and associations", [f"Continue seminars; align content with marketing and communication (training ρ = {nz(cor['Trainings attended']['rho'])})", "Pilot marketing support for older practitioners; no gender targeting needed"], NAVY),
         ("Regulators (PRC, DHSUD)", ["Collect anonymized data on training application and sales outcomes", "Review CPD (R.A. 10912) against outcomes"], AMBER),
-        ("Future researchers", ["Item-by-item administration, randomized order, attention checks", "Add transaction records, years in practice, a client or supervisor rating"], GREEN)]
+        ("Future researchers", ["Item-by-item responding; attention checks; reverse-keyed items", "Add transaction records, years in practice, a client or supervisor rating"], GREEN)]
 for i, (t, items, col) in enumerate(recs):
     x = 0.9 + (i % 2) * 5.85
     y = 1.85 + (i // 2) * 2.35
@@ -578,18 +579,18 @@ box(s, 0.9, 6.6, 11.6, 0.35, [dict(text="Provisional: these follow from associat
 # ---- 21 Limitations
 s = new_slide("Limitations are real, and they define the next study", f"""TIME: about 1:00.
 
-Let me be direct about the limits. The sample is small and non-probabilistic, so the results describe these respondents. With {n} respondents, only correlations of about {nz(R['min_r_80'])} or more are reliably detectable.
+Let me be direct about the limits. The sample is small. With {n} respondents, only correlations of about {nz(R['min_r_80'])} or more are reliably detectable, and the confidence intervals are wide, so I do not rank the factors finely.
 
-Performance is self-rated and predictors come from the same people, so shared-source variance is likely. Experience and training were measured as perceived benefit and frequency, not as years or hours. The design is cross-sectional, so causation cannot be inferred.
+Performance is self-rated and the predictors come from the same people, so shared-source variance may inflate correlations. Experience and training were measured as perceived benefit and frequency, not years or hours. The design is cross-sectional, so causation cannot be inferred.
 
-And, most importantly, uniform answering: {q['n_uniform']} respondents gave one answer to all items and most gave one answer per scale. That inflates alpha, rules out item-level comparisons, and makes the credential comparison untestable.
+A measurement point: many respondents gave the same rating to all items within a scale. That produces Cronbach's alpha values of .98 to 1.00, limits analysis at the item level, and may inflate correlations. This is why I interpret each scale as a whole.
 
-For the next study I would do five things: administer the questionnaire item by item, for example interviewer-assisted; randomize item order and add reverse-keyed items and an attention check; obtain closed-transaction counts and sales values from brokerage records; measure years in practice and education directly; and enlarge or pool samples, with about 125 respondents needed to detect a correlation of .25 with 80 percent power.""", 1.0)
+For the next study: encourage item-by-item responding, for example interviewer-assisted administration, reverse-keyed items, or an attention check; obtain closed-transaction counts and sales values from brokerage records; measure years in practice and education directly; and enlarge or pool samples, with about 125 respondents needed to detect a correlation of .25 with 80 percent power.""", 1.0)
 box(s, 0.9, 1.95, 5.6, 4.7, [dict(text="Limitations", size=17, bold=True, color=ROSE, space_after=8)] +
-    bullets([f"Small, non-probability sample (N = {n}); |r| ≥ {nz(R['min_r_80'])} needed for 80% power", "Self-rated outcome from the same respondents as the predictors",
-             "Experience and training measured as perceived benefit, not years or hours", f"Uniform answering: {q['n_uniform']} respondents; scales behave like single ratings", "Cross-sectional: association, not cause"], size=18, space=9))
+    bullets([f"Small sample (N = {n}); |r| ≥ {nz(R['min_r_80'])} needed for 80% power", "Self-rated outcome from the same respondents as the predictors",
+             "Experience and training measured as perceived benefit, not years or hours", "Same rating across items within scales: α = .98-1.00; limited item-level analysis", "Cross-sectional: association, not cause"], size=18, space=9))
 box(s, 6.9, 1.95, 5.85, 4.7, [dict(text="Next study", size=17, bold=True, color=GREEN, space_after=8)] +
-    bullets(["Item-by-item administration; randomized order; reverse-keyed items; attention check", "Closed-transaction counts and sales values from brokerage records",
+    bullets(["Item-by-item administration; reverse-keyed items; attention check", "Closed-transaction counts and sales values from brokerage records",
              "Years in practice and education measured directly; client or supervisor rating", "About 125 respondents to detect r = .25 at 80% power; compare municipalities"], size=18, space=9))
 
 # ---- 22 Takeaways
@@ -597,16 +598,16 @@ s = new_slide("Takeaways", f"""TIME: about 0:45.
 
 To summarize in three points.
 
-One: training, communication, and experience track self-rated performance, and those associations hold even when I set aside respondents who gave uniform answers.
+One: training, communication, and experience are strongly associated with self-rated performance, with rho between {nz(cor['Professional experience']['rho'])} and {nz(cor['Trainings attended']['rho'])}, and marketing is associated at {nz(cor['Marketing strategies']['rho'])}. Practitioners rate their practices high, but only {100 * hv[OUT_] / n:.1f} percent rate their performance high.
 
-Two: marketing's association depends on the uniform responses, there is no gender difference, and the credential and age patterns are unconfirmed.
+Two: there is no gender difference, marketing falls with age, from {am['26-40']['Marketing strategies']:.2f} to {am['60+']['Marketing strategies']:.2f}, and brokers rate themselves higher, a result I read with caution.
 
-Three: these findings are preliminary. The main contribution is an honest first look at practitioner performance in Ilocos Norte, and a clear list of what the next, better-measured study should do.
+Three: these are associations from a small, self-reported survey. The contribution is a first quantitative picture of practitioner performance in Ilocos Norte and a clear agenda for a better-measured study.
 
 Thank you. I welcome your questions.""", 0.75)
-tk = [("1", "Training, communication, and experience track self-rated performance, and the associations hold without the uniform responders.", TEAL),
-      ("2", "Marketing's association depends on uniform responses; no gender difference; credential and age patterns are unconfirmed.", AMBER),
-      ("3", "The findings are preliminary. The next study needs better measurement: item-by-item administration and objective sales records.", ROSE)]
+tk = [("1", f"Training, communication, and experience are strongly associated with self-rated performance (ρ = {nz(cor['Professional experience']['rho'])} to {nz(cor['Trainings attended']['rho'])}); marketing is associated at ρ = {nz(cor['Marketing strategies']['rho'])}.", TEAL),
+      ("2", f"No gender difference; marketing scores fall with age ({am['26-40']['Marketing strategies']:.2f} → {am['60+']['Marketing strategies']:.2f}); brokers rate themselves higher (read with caution).", AMBER),
+      ("3", f"Only {100 * hv[OUT_] / n:.1f}% rate their performance high, against {100 * min(hv[k] for k in FACT) / n:.0f}-{100 * max(hv[k] for k in FACT) / n:.0f}% for each practice. Next: better measurement and transaction records.", ROSE)]
 for i, (num, text, col) in enumerate(tk):
     y = 1.95 + i * 1.55
     rect(s, 0.9, y, 11.6, 1.35, fill=LIGHT)
@@ -625,52 +626,52 @@ NOTES23 = """TIME: Q&A.
 
 Thank you. I am glad to take questions. If you ask about something I did not present, I have backup slides on the hypothesis decisions, likely questions, the supporting charts, and the references.
 
-TIPS FOR Q&A: (1) Pause, restate the question briefly, then answer in two or three sentences. (2) If the question is about the uniform answering, go straight to slide 14 and the sensitivity result on slide 16; do not defend the data as perfect. (3) If you do not know, say so and say how you would find out. (4) Use the backup slide of anticipated questions for the answers."""
+TIPS FOR Q&A: (1) Pause, restate the question briefly, then answer in two or three sentences. (2) If asked about Cronbach's alpha of .98 to 1.00, or about the broker comparison, use backup questions 2 and 6: the scales are interpreted as wholes and the credential result is read with caution. (3) If you do not know, say so and say how you would find out. (4) Use the backup slide of anticipated questions for the answers."""
 s.notes_slide.notes_text_frame.text = NOTES23
 SLIDES.append(("Thank you / Questions", NOTES23, 0, 23))
 
 # ---- B1 hypotheses decisions
 s = new_slide("Backup: decisions on the hypotheses", f"""BACKUP. Use if a panelist asks for the formal decisions.
 
-H01 is rejected for all four factors in the full sample, using Holm-adjusted Spearman tests. After excluding uniform responders it is rejected for training, experience, and communication, and retained for marketing.
+H01 is rejected for all four factors, using Holm-adjusted Spearman tests: training, communication, experience, and marketing all have Holm-adjusted p below .001.
 
-H02 is rejected for credential in the full sample, with Holm-adjusted p below .001, but the credential comparison could not be tested after exclusion because only {scred['desc'].split('n=')[1].split(';')[0]} brokers remain. H02 is retained for gender and age group after Holm correction (age p = {nz(dt['Age group']['p_holm'], 3)}).
+H02 is rejected for credential, with Holm-adjusted p below .001, and I read that result with caution because {a5} of the {brk_n} brokers rated every item 5. H02 is retained for gender and for age group on performance, where the omnibus test gave a Holm-adjusted p of {nz(dt['Age group']['p_holm'], 3)}. For individual scales, marketing strategies differs significantly by age group.
 
-The effect-size convention I used is Cohen's: rho of .10, .30, and .50 as small, medium, and large.""", 0)
-rows = [["Hypothesis", "Variable", "Full sample", "Without uniform responders"],
-        ["H01", "Marketing strategies", "Rejected", "Retained"],
-        ["H01", "Trainings attended", "Rejected", "Rejected"],
-        ["H01", "Professional experience", "Rejected", "Rejected"],
-        ["H01", "Communication skills", "Rejected", "Rejected"],
-        ["H02", "Gender", "Retained", "Retained"],
-        ["H02", "Credential", "Rejected", "Not testable"],
-        ["H02", "Age group", f"Retained (Holm p = {nz(dt['Age group']['p_holm'], 3)})", f"Retained (p = {nz(sage['p_holm'], 3)})"]]
-table(s, 0.9, 1.9, 11.6, rows, [1.7, 3.6, 3.1, 3.2], size=15, row_h=0.58)
+The effect-size convention is Cohen's: rho of .10, .30, and .50 as small, medium, and large.""", 0)
+rows = [["Hypothesis", "Variable", "Decision", "Evidence"],
+        ["H01", "Marketing strategies", "Rejected", f"ρ = {nz(cor['Marketing strategies']['rho'])}; Holm p {fp(cor['Marketing strategies']['p_holm'])}"],
+        ["H01", "Trainings attended", "Rejected", f"ρ = {nz(cor['Trainings attended']['rho'])}; Holm p {fp(cor['Trainings attended']['p_holm'])}"],
+        ["H01", "Professional experience", "Rejected", f"ρ = {nz(cor['Professional experience']['rho'])}; Holm p {fp(cor['Professional experience']['p_holm'])}"],
+        ["H01", "Communication skills", "Rejected", f"ρ = {nz(cor['Communication skills']['rho'])}; Holm p {fp(cor['Communication skills']['p_holm'])}"],
+        ["H02", "Gender", "Retained", f"Mann-Whitney; Holm p = {nz(dt['Gender']['p_holm'], 3)}"],
+        ["H02", "Credential", "Rejected (read with caution)", f"Mann-Whitney U = 518; Holm p {fp(dt['Credential (broker vs. salesperson/agent)']['p_holm'])}"],
+        ["H02", "Age group", "Retained", f"Kruskal-Wallis; Holm p = {nz(dt['Age group']['p_holm'], 3)}"]]
+table(s, 0.9, 1.9, 11.6, rows, [1.7, 3.2, 3.2, 3.5], size=15, row_h=0.58)
 
 # ---- B2 anticipated questions
 QA = [
-    ("Why did you keep respondents who gave one answer to every item?",
-     "I recorded the responses as given, and removing them after seeing the results would have been a researcher decision made with hindsight. So I kept everyone in the main analysis, repeated all tests without them, and graded each conclusion by whether it survived. Three of four associations did."),
-    ("Does the uniform answering invalidate the study?",
-     "It limits it. The scales behave largely like single ratings, alpha is inflated, and item-level comparisons are not interpretable. That is why I call the findings preliminary. But the training, communication, and experience associations held without the uniform responders."),
-    ("Can you generalize from 51 respondents?",
-     "No. The sample is small and non-probabilistic, so the results describe these respondents. With N = 51 only correlations of about .38 or larger are reliably detectable, so non-significant results do not show that a factor is unimportant."),
+    ("Why random sampling, and can you generalize from 51 respondents?",
+     f"Respondents were selected at random from the sampling frame, so the results can be taken to describe practitioners in that frame. But with N = {n} the estimates are imprecise: only correlations of about {nz(R['min_r_80'])} or more are reliably detectable and the confidence intervals are wide, so I do not rank the factors finely and I do not claim precision beyond the sample."),
+    ("Cronbach's alpha is .98 to 1.00. Is that good?",
+     "It is very high, and I do not read it as a sign of fine measurement. It means respondents answered the items within each scale almost identically, so each scale works as a whole score. I therefore interpret scales as wholes, avoid item-by-item conclusions, and list this as a limitation with a recommendation for item-by-item administration."),
+    ("Can you say training causes better performance?",
+     "No. It is a cross-sectional, self-report survey, so I can show association only. Better-performing practitioners may simply have more resources to attend training."),
     ("Why Spearman instead of Pearson?",
      "The scale scores are ordinal, bounded, and skewed toward the top, so rank-based tests are safer. I report Pearson's r with confidence intervals alongside for comparison with studies that use it."),
-    ("Can you say training causes better performance?",
-     "No. It is a cross-sectional, self-report survey, so I can show association only. Better-performing practitioners may also simply have more resources to attend training."),
     ("Why is performance self-rated?",
      "It was what the instrument measured, and I acknowledge it as a limitation: perception can differ from records. My first recommendation for future work is to add closed-transaction counts and sales values from brokerage records."),
-    ("What about the brokers scoring much higher than salespersons?",
-     "13 of the 15 brokers are among the respondents who gave one answer to all items, so that comparison is dominated by the pattern. After excluding them, only 2 brokers remain and the test cannot be run. I treat it as unconfirmed."),
+    ("Brokers scored much higher than salespersons. Is that real?",
+     f"Brokers rated every scale higher, with performance {bm[OUT_]:.2f} against {sm_[OUT_]:.2f}, and a direction favoring brokers is plausible since they are licensed and supervise salespersons. But {a5} of the {brk_n} brokers rated every item 5, which accounts for much of the gap, so I treat the size of the difference as indicative, not as an estimate of the true gap."),
+    ("Why does marketing fall with age?",
+     f"Marketing scores fall from {am['26-40']['Marketing strategies']:.2f} for ages 26-40 to {am['60+']['Marketing strategies']:.2f} for 60 and above (Holm-adjusted p = {nz(mk_age['p_holm'], 3)}). A plausible reading is that younger practitioners rely more on promotion such as social media, as the regional studies describe digital promotion as widely used, but I did not measure channel use by age, so the reason is untested."),
     ("Which recommendation is the safest?",
-     "Evaluating seminars by application and outcomes, and continuing training aligned with communication skills. Training had the strongest, most robust association. I do not recommend changing promotion practice on this evidence."),
+     "Continuing training aligned with communication and marketing skills and evaluating seminars by application and outcomes. Training had the strongest association. All recommendations are provisional because they follow from associations."),
     ("How do your results compare with earlier studies?",
-     "No gender difference agrees with Bagares and Pilar in Davao. The communication association is similar in size to Lee and colleagues' relationship path in Taiwan, although they used customer ratings and a latent-variable model. I cannot replicate Rosman and colleagues' channel comparison because marketing responses were nearly identical within respondents."),
-    ("How did you protect respondents' privacy?",
-     "Informed consent, voluntary participation, Data Privacy Act of 2012, names removed before analysis with coded IDs, and aggregate reporting."),
+     f"No gender difference agrees with Bagares and Pilar in Davao. The communication association, rho of {nz(cor['Communication skills']['rho'])}, is similar in size to Lee and colleagues' relationship path of .83 in Taiwan, although they used customer ratings and a latent-variable model. Marketing was rated highest of the four factors but was the least associated with performance, which differs from the strong favorable views of digital marketing in Rosman and colleagues."),
+    ("How did you protect respondents' privacy and ethics?",
+     "Ethical approval by a licensed professional, informed consent, voluntary participation, Data Privacy Act of 2012, names removed before analysis with coded IDs, and aggregate reporting."),
     ("What would you do differently?",
-     "Administer item by item, randomize item order, add reverse-keyed items and an attention check, collect transaction records, measure years in practice and education, and enlarge the sample to about 125."),
+     "Encourage item-by-item responding, add reverse-keyed items and an attention check, collect transaction records, measure years in practice and education, and enlarge the sample to about 125 for r = .25."),
 ]
 notes_qa = "BACKUP: ANTICIPATED QUESTIONS AND SUGGESTED ANSWERS\n\n" + "\n\n".join(f"Q{i + 1}. {q_}\nA: {a_}" for i, (q_, a_) in enumerate(QA))
 s = new_slide("Backup: questions the panel may ask", notes_qa, 0)

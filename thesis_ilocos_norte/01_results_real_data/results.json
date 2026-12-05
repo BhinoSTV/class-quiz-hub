@@ -371,6 +371,9 @@
   "uniform_by_credential": {
    "Broker (BS REM)": 13,
    "Salesperson/Agent (PRC accredited)": 4
+  },
+  "all5_by_credential": {
+   "Broker (BS REM)": 13
   }
  },
  "perf_dist": {
@@ -433,6 +436,359 @@
     "p_holm": 0.36115344967354873
    }
   ]
+ },
+ "cat_dist": {
+  "Marketing strategies": [
+   [
+    "Very high",
+    24,
+    47.05882352941177
+   ],
+   [
+    "High",
+    8,
+    15.686274509803921
+   ],
+   [
+    "Moderate",
+    16,
+    31.372549019607842
+   ],
+   [
+    "Low",
+    2,
+    3.9215686274509802
+   ],
+   [
+    "Very low",
+    1,
+    1.9607843137254901
+   ]
+  ],
+  "Trainings attended": [
+   [
+    "Very high",
+    24,
+    47.05882352941177
+   ],
+   [
+    "High",
+    5,
+    9.803921568627452
+   ],
+   [
+    "Moderate",
+    16,
+    31.372549019607842
+   ],
+   [
+    "Low",
+    5,
+    9.803921568627452
+   ],
+   [
+    "Very low",
+    1,
+    1.9607843137254901
+   ]
+  ],
+  "Professional experience": [
+   [
+    "Very high",
+    19,
+    37.254901960784316
+   ],
+   [
+    "High",
+    7,
+    13.72549019607843
+   ],
+   [
+    "Moderate",
+    17,
+    33.333333333333336
+   ],
+   [
+    "Low",
+    8,
+    15.686274509803921
+   ],
+   [
+    "Very low",
+    0,
+    0.0
+   ]
+  ],
+  "Communication skills": [
+   [
+    "Very high",
+    18,
+    35.294117647058826
+   ],
+   [
+    "High",
+    10,
+    19.607843137254903
+   ],
+   [
+    "Moderate",
+    15,
+    29.41176470588235
+   ],
+   [
+    "Low",
+    8,
+    15.686274509803921
+   ],
+   [
+    "Very low",
+    0,
+    0.0
+   ]
+  ],
+  "Level of performance": [
+   [
+    "Very high",
+    13,
+    25.49019607843137
+   ],
+   [
+    "High",
+    2,
+    3.9215686274509802
+   ],
+   [
+    "Moderate",
+    20,
+    39.21568627450981
+   ],
+   [
+    "Low",
+    15,
+    29.41176470588235
+   ],
+   [
+    "Very low",
+    1,
+    1.9607843137254901
+   ]
+  ]
+ },
+ "group_means": {
+  "gender": [
+   {
+    "group": "Female",
+    "n": 30,
+    "means": {
+     "Marketing strategies": 4.12,
+     "Trainings attended": 4.05,
+     "Professional experience": 3.7875,
+     "Communication skills": 3.7714285714285714,
+     "Level of performance": 3.2333333333333334
+    }
+   },
+   {
+    "group": "Male",
+    "n": 21,
+    "means": {
+     "Marketing strategies": 3.9142857142857146,
+     "Trainings attended": 3.6666666666666665,
+     "Professional experience": 3.619047619047619,
+     "Communication skills": 3.6462585034013606,
+     "Level of performance": 3.1904761904761907
+    }
+   }
+  ],
+  "credential": [
+   {
+    "group": "Broker (BS REM)",
+    "n": 15,
+    "means": {
+     "Marketing strategies": 4.8,
+     "Trainings attended": 5.0,
+     "Professional experience": 5.0,
+     "Communication skills": 5.0,
+     "Level of performance": 4.733333333333333
+    }
+   },
+   {
+    "group": "Salesperson/Agent (PRC accredited)",
+    "n": 36,
+    "means": {
+     "Marketing strategies": 3.716666666666667,
+     "Trainings attended": 3.4305555555555554,
+     "Professional experience": 3.1840277777777777,
+     "Communication skills": 3.1865079365079367,
+     "Level of performance": 2.5833333333333335
+    }
+   }
+  ],
+  "age_group": [
+   {
+    "group": "26-40",
+    "n": 17,
+    "means": {
+     "Marketing strategies": 4.811764705882353,
+     "Trainings attended": 4.352941176470588,
+     "Professional experience": 3.8161764705882355,
+     "Communication skills": 3.857142857142857,
+     "Level of performance": 3.764705882352941
+    }
+   },
+   {
+    "group": "41-59",
+    "n": 22,
+    "means": {
+     "Marketing strategies": 3.9,
+     "Trainings attended": 3.722727272727273,
+     "Professional experience": 3.397727272727273,
+     "Communication skills": 3.37012987012987,
+     "Level of performance": 3.0454545454545454
+    }
+   },
+   {
+    "group": "60+",
+    "n": 12,
+    "means": {
+     "Marketing strategies": 3.1833333333333336,
+     "Trainings attended": 3.5500000000000003,
+     "Professional experience": 4.166666666666667,
+     "Communication skills": 4.166666666666667,
+     "Level of performance": 2.75
+    }
+   }
+  ]
+ },
+ "scale_by_group_tests": [
+  {
+   "var": "Gender",
+   "scale": "Marketing strategies",
+   "p": 0.6589049797041813,
+   "p_holm": 1.0
+  },
+  {
+   "var": "Gender",
+   "scale": "Trainings attended",
+   "p": 0.39911161639116643,
+   "p_holm": 1.0
+  },
+  {
+   "var": "Gender",
+   "scale": "Professional experience",
+   "p": 0.6750366904716798,
+   "p_holm": 1.0
+  },
+  {
+   "var": "Gender",
+   "scale": "Communication skills",
+   "p": 0.6905224616364328,
+   "p_holm": 1.0
+  },
+  {
+   "var": "Gender",
+   "scale": "Level of performance",
+   "p": 0.9195619252558339,
+   "p_holm": 1.0
+  },
+  {
+   "var": "Credential",
+   "scale": "Marketing strategies",
+   "p": 0.0004779958830989344,
+   "p_holm": 0.004779958830989344
+  },
+  {
+   "var": "Credential",
+   "scale": "Trainings attended",
+   "p": 1.9136277439819587e-06,
+   "p_holm": 2.2963532927783504e-05
+  },
+  {
+   "var": "Credential",
+   "scale": "Professional experience",
+   "p": 1.002749098783557e-07,
+   "p_holm": 1.40384873829698e-06
+  },
+  {
+   "var": "Credential",
+   "scale": "Communication skills",
+   "p": 1.0897730175271741e-07,
+   "p_holm": 1.4167049227853264e-06
+  },
+  {
+   "var": "Credential",
+   "scale": "Level of performance",
+   "p": 6.689956056228434e-08,
+   "p_holm": 1.003493408434265e-06
+  },
+  {
+   "var": "Age group",
+   "scale": "Marketing strategies",
+   "p": 0.00018933859203626216,
+   "p_holm": 0.002082724512398884
+  },
+  {
+   "var": "Age group",
+   "scale": "Trainings attended",
+   "p": 0.07608250463818676,
+   "p_holm": 0.6086600371054941
+  },
+  {
+   "var": "Age group",
+   "scale": "Professional experience",
+   "p": 0.14835447284494463,
+   "p_holm": 0.8901268370696678
+  },
+  {
+   "var": "Age group",
+   "scale": "Communication skills",
+   "p": 0.11286894268994557,
+   "p_holm": 0.790082598829619
+  },
+  {
+   "var": "Age group",
+   "scale": "Level of performance",
+   "p": 0.04701381263369498,
+   "p_holm": 0.4231243137032548
+  }
+ ],
+ "age_corr": [
+  {
+   "scale": "Marketing strategies",
+   "rho": -0.5830710627609574,
+   "p": 7.127609495024241e-06
+  },
+  {
+   "scale": "Trainings attended",
+   "rho": -0.2995819045309006,
+   "p": 0.03270186263132826
+  },
+  {
+   "scale": "Professional experience",
+   "rho": 0.0802314849116294,
+   "p": 0.5757070172279377
+  },
+  {
+   "scale": "Communication skills",
+   "rho": 0.05749846780082929,
+   "p": 0.6885870638865301
+  },
+  {
+   "scale": "Level of performance",
+   "rho": -0.3372657777661894,
+   "p": 0.015510845552879376
+  }
+ ],
+ "perf_by_cred": {
+  "Broker (BS REM)": {
+   "5": 13,
+   "3": 2
+  },
+  "Salesperson/Agent (PRC accredited)": {
+   "3": 18,
+   "2": 15,
+   "4": 2,
+   "1": 1
+  }
  },
  "ages": [
   "26-40",
